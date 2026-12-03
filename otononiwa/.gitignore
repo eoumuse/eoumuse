@@ -1,0 +1,16 @@
+node_modules/
+releases/
+.runtime-cache/
+.DS_Store
+.env*
+!.env.example
+
+# Downloaded SDK reference; not used by the current app server.
+/vendor/
+
+# Local recordings and user data (bundled app preset assets remain tracked).
+/recordings/
+/user-data/
+*.log
+*.tsbuildinfo
+Thumbs.db

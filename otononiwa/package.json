@@ -1,0 +1,12 @@
+{
+  "name": "otononiwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs --open",
+    "test": "node --test test/*.test.mjs",
+    "pack:windows": "node scripts/package.mjs win-x64",
+    "pack:mac": "node scripts/package.mjs darwin-arm64"
+  }
+}

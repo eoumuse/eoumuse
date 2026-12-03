@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Granular Orbit — Sound Lab</title>
+  <link rel="stylesheet" href="styles.css?v=63">
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1 aria-label="Granular Orbit"><span>GRANULAR</span><b>ORBIT</b></h1></div>
+    </header>
+
+    <section id="dropZone" class="source panel">
+      <section class="source-head" aria-label="Audio source">
+        <input id="file" type="file" accept="audio/*">
+        <button id="load" class="load">DROP OR LOAD AUDIO</button>
+        <div class="source-info">
+          <strong id="fileName">NO SOURCE</strong>
+          <span id="fileMeta">WAV / AIFF / MP3 / M4A</span>
+        </div>
+        <div class="source-actions panel" aria-label="Playback and recording">
+          <button id="undo" class="undo" disabled>↩ UNDO</button>
+          <button id="play" disabled>START</button>
+          <button id="record" class="source-record" disabled>● REC</button>
+        </div>
+      </section>
+
+      <div class="top-rack">
+        <section class="presets panel" aria-label="Starting states">
+          <span>STARTING STATES</span>
+          <button data-preset="mudpie" class="selected">MUDPIE</button>
+          <button data-preset="silt">SILT</button>
+          <button data-preset="ruten">流転</button>
+          <button id="randomize">MUTATE</button>
+        </section>
+
+        <section class="harmony panel" aria-label="Detection and scale">
+          <strong>HARMONIC FIELD</strong>
+          <label>DETECTED <output id="detectedRoot">--</output></label>
+          <label>ROOT <select id="rootNote"><option value="auto">AUTO</option><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select></label>
+          <label>SCALE <select id="scale"><option value="minor">MINOR</option><option value="major">MAJOR</option><option value="dorian">DORIAN</option><option value="phrygian">PHRYGIAN</option><option value="pentatonic">PENTATONIC</option><option value="chromatic">CHROMATIC</option></select></label>
+          <button id="quantize">QUANTIZE OFF</button>
+          <label>TUNE <input id="tuneAmount" type="range" min="0" max="100" value="92"></label>
+          <label>STABILITY <input id="pitchStability" type="range" min="0" max="100" value="82"></label>
+          <label>VOICING <select id="voicing"><option value="off">OFF</option><option value="fifth">FIFTH</option><option value="triad">TRIAD</option><option value="open">OPEN</option></select></label>
+          <label>MIX <input id="harmonyMix" type="range" min="0" max="100" value="45"></label>
+        </section>
+      </div>
+
+      <section class="orbit-stage" aria-label="Granular orbit">
+        <canvas id="waveform" aria-label="Waveform and granular orbit"></canvas>
+        <section id="controls" class="controls" aria-label="Granular parameters"></section>
+        <input id="position" class="position" type="range" min="0" max="1000" value="230" aria-label="Position">
+        <span class="axis-guide">X POSITION · Y PITCH (1 ST) · SHIFT+X FINE ±2s · WHEEL DENSITY</span>
+      </section>
+
+      <section class="looper panel" aria-label="Motion grain looper">
+        <div class="loop-head"><strong>MOTION GRAIN LOOPER</strong><output id="loopState">IDLE</output><label>BPM <input id="bpm" type="number" min="20" max="240" value="97"></label><label class="bpm-speed">BPM SPEED <input id="bpmSync" type="checkbox" checked></label><label>AUTO <output id="detectedBpm">--</output></label><button id="detectBpm">DETECT BPM</button></div>
+        <div class="loop-controls">
+          <label>LENGTH <select id="loopBars"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select> BARS</label>
+          <button id="loopRecord">● LOOP REC</button><button id="loopOverdub">＋ OVERDUB</button><button id="loopClear">CLEAR</button>
+          <div class="mutation-controls">
+            <label>MUTATION <input id="loopMutation" type="range" min="0" max="100" value="18"></label>
+            <label>MEMORY <input id="loopMemory" type="range" min="0" max="100" value="82"></label>
+            <label>DECAY <input id="loopDecay" type="range" min="0" max="100" value="8"></label>
+          </div>
+        </div>
+        <div class="loop-progress"><i id="loopProgress"></i></div>
+        <small>軌道は反復し、粒・左右・微細ピッチは<br class="compact-break">周回ごとに変化します</small>
+      </section>
+
+      <section class="transport panel" aria-label="Transport and output">
+        <label><span>OUTPUT</span><input id="output" type="range" min="0" max="100" value="72"></label>
+        <div class="meter"><i id="meter"></i></div>
+        <span id="recordTime">00:00</span>
+        <span id="readout">00:00.000</span>
+      </section>
+    </section>
+
+    <footer>X POSITION · Y PITCH (1 ST) · SHIFT+X FINE ±2s · WHEEL DENSITY</footer>
+  </main>
+  <script type="module" src="app.js?v=23"></script>
+</body>
+</html>

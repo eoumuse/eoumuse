@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#989a98" />
+    <title>音の庭 — app launcher</title>
+    <link rel="stylesheet" href="/launcher.css" />
+    <script src="/launcher.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">庭</span>
+          <div>
+            <h1>音の庭</h1>
+            <p class="eyebrow">LOCAL APP LAUNCHER</p>
+          </div>
+        </div>
+        <div class="transport" aria-hidden="true">
+          <div><small>PORT</small><strong>8787</strong></div>
+          <div><small>DEVICES</small><strong id="device-count">07</strong></div>
+          <span class="play-mark"></span>
+          <span class="stop-mark"></span>
+        </div>
+        <div class="header-status">
+          <span><i></i>LOCAL ENGINE</span>
+          <a href="/health">STATUS</a>
+        </div>
+      </header>
+
+      <section class="field">
+        <div class="field-head"><span>PATCH BAY / A</span><span>SELECT A DEVICE TO LAUNCH</span></div>
+        <div class="field-copy">
+          <p class="kicker">SERVER CONTROL SURFACE</p>
+          <h2>音の庭</h2>
+          <p>ひとつ選ぶだけ。止まっていれば起動して、そのまま開きます。</p>
+        </div>
+        <div class="field-orbit" role="button" tabindex="0" aria-label="触れて和音を演奏。左右で音程、上下で響き">
+          <i></i><i></i><i></i><b></b>
+          <span class="orbit-hint">和音 · 触れる</span>
+        </div>
+        <div class="field-foot"><span>CLICK / START + OPEN</span><span>LOOPBACK ONLY</span></div>
+      </section>
+
+      <section id="app-list" class="app-list" aria-label="アプリ一覧" aria-busy="true">
+        <p class="loading">DEVICESを確認中…</p>
+      </section>
+
+      <footer class="bottom-bar">
+        <span>音の庭 / LOCAL SOUND SYSTEM</span>
+        <span class="wave-strip" aria-hidden="true"></span>
+        <span>127.0.0.1</span>
+      </footer>
+    </main>
+    <template id="app-card">
+      <article class="app-card">
+        <div class="device-head">
+          <span class="device-dot"></span>
+          <strong>DEVICE</strong>
+          <p class="app-state"><b>確認中</b></p>
+        </div>
+        <div class="device-body">
+          <h2></h2>
+          <p class="app-description"></p>
+          <div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <button type="button"><span>START / OPEN</span><i aria-hidden="true">▶</i></button>
+      </article>
+    </template>
+  </body>
+</html>

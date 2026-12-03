@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1815">
+<meta name="description" content="砂浜の寄せ波と沖のうねりを、動きと音で再現する波のシミュレーター。">
+<title>波間 | 海の波をつくる</title>
+<script>
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f5f3ec" : "#0a1815";
+}
+
+try {
+  if (localStorage.getItem("namima-theme") === "light") applyTheme("light");
+} catch {
+  // Keep the default dark theme when storage is unavailable.
+}
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  --paper: #0a1815;
+  --surface: #132621;
+  --ink: #eef2e9;
+  --muted: #adbdaf;
+  --line: #2e493f;
+  --sea: #b5d4bc;
+  --on-sea: #10251d;
+  --sea-tint: #27463a;
+  --slider: #8abb9f;
+  --track-empty: #587368;
+  --control-border: #587368;
+  --control-tray: #0e201a;
+  --control-hover: #20392f;
+  --selected-ink: #e3efe5;
+  --selected-line: #8abb9f;
+  --focus: #a4d1b4;
+  --scene-border: #3e6053;
+  --error: #ffb7a9;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f5f3ec;
+  --surface: #fcfbf7;
+  --ink: #18342f;
+  --muted: #566861;
+  --line: #ddded4;
+  --sea: #255a4f;
+  --on-sea: #fff;
+  --sea-tint: #e5eee6;
+  --slider: #477b6d;
+  --track-empty: #dde5dc;
+  --control-border: #ddded4;
+  --control-tray: #eeefe8;
+  --control-hover: #e1e8dd;
+  --selected-ink: #1d4b3e;
+  --selected-line: #b9d2c2;
+  --focus: #2f7465;
+  --scene-border: #49665f;
+  --error: #8e3126;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.55 "Instrument Sans", system-ui, -apple-system, "Hiragino Sans", sans-serif;
+}
+button, input { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+main {
+  max-width: 1400px;
+  margin-inline: auto;
+  padding: clamp(18px, 3vw, 36px) clamp(18px, 4vw, 56px) 30px;
+}
+.mast {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: clamp(16px, 2.5vw, 28px);
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.title { display: flex; align-items: baseline; gap: 15px; }
+h1 {
+  margin: 0;
+  font: 500 clamp(38px, 5vw, 60px)/1.05 "Hiragino Mincho ProN", "Yu Mincho", serif;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.brand {
+  color: var(--muted);
+  font: 600 11px/1 var(--mono);
+  letter-spacing: .24em;
+}
+.mast p { align-self: center; margin: 0; color: var(--muted); font-size: 13px; }
+.theme-toggle {
+  align-self: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 100px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.theme-toggle:hover { background: var(--control-hover); }
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(292px, 320px);
+  align-items: stretch;
+  gap: 16px;
+}
+.view { min-width: 0; }
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(465px, 48vw, 610px);
+  border-radius: 22px;
+  background: #446775;
+  border: 1px solid var(--scene-border);
+}
+canvas { display: block; width: 100%; height: 100%; }
+canvas[hidden] { display: none; }
+.scene-top, .scene-bottom {
+  position: absolute;
+  z-index: 2;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.scene-top { top: 18px; pointer-events: none; }
+.scene-bottom { bottom: 18px; }
+.scene::after {
+  position: absolute;
+  z-index: 1;
+  inset: 65% 0 0;
+  background: linear-gradient(transparent, #0c2427a3);
+  content: "";
+  pointer-events: none;
+}
+.scene-tag, .reading, .scene-actions {
+  background: #102a29df;
+  border: 1px solid #e8f4e743;
+  color: #f5f8f1;
+  border-radius: 100px;
+}
+.scene-tag, .reading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+.reading {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #aed7b5;
+}
+.scene[data-paused="true"] .dot { background: #c1c5bc; }
+.scene-actions { display: flex; align-items: center; gap: 4px; padding: 4px; }
+.scene-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 100px;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.scene-actions button:focus-visible { outline-color: #e3f6ef; outline-offset: 2px; }
+.scene-actions #sound { background: #f6f3e8; color: #1c4137; }
+.scene-actions #sound:hover { background: #dbebdf; }
+.scene-actions #sound[aria-pressed="true"] { background: #cce8d7; }
+.scene-actions #motion:hover { background: #ffffff1c; }
+.icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.motion-icon {
+  width: 9px;
+  height: 12px;
+  border-inline: 2px solid currentColor;
+}
+.scene[data-paused="true"] .motion-icon {
+  border: solid transparent;
+  border-width: 6px 0 6px 9px;
+  border-left-color: currentColor;
+}
+.controls {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+.panel { min-width: 0; }
+.panel + .panel { border-top: 1px solid var(--line); padding-top: 20px; }
+h2 { font-size: 15px; margin: 0 0 12px; font-weight: 700; letter-spacing: .03em; }
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 4px;
+  background: var(--control-tray);
+  border-radius: 14px;
+}
+.modes button, .presets button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.modes button { border-radius: 11px; font-weight: 650; }
+.modes button[aria-pressed="true"] { color: var(--on-sea); background: var(--sea); }
+.modes button:hover:not([aria-pressed="true"]) { background: var(--control-hover); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.presets button {
+  border-color: var(--control-border);
+  border-radius: 100px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.presets button:hover { border-color: var(--slider); }
+.presets button[aria-pressed="true"] { color: var(--selected-ink); border-color: var(--selected-line); background: var(--sea-tint); }
+.sliders { display: grid; row-gap: 4px; }
+.control { min-width: 0; }
+.control label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+output {
+  color: var(--ink);
+  font: 600 12px/1.3 var(--mono);
+  white-space: nowrap;
+}
+input[type="range"] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 36px;
+  background: transparent;
+  cursor: pointer;
+  --track: linear-gradient(to right, var(--slider) var(--position, 0%), var(--track-empty) var(--position, 0%));
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--track); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--track); }
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--sea);
+  box-shadow: 0 0 0 1px var(--sea);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--sea);
+  box-shadow: 0 0 0 1px var(--sea);
+}
+#error { color: var(--error); margin: 10px 0 0; }
+@media (max-width: 920px) {
+  .studio { grid-template-columns: minmax(0, 1fr); }
+  .scene { height: clamp(340px, 54vw, 520px); }
+  .controls { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .panel + .panel { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 22px; }
+  .sliders { grid-template-columns: 1fr 1fr; column-gap: 18px; }
+}
+@media (max-width: 600px) {
+  .mast { grid-template-columns: 1fr auto; row-gap: 7px; }
+  .mast p { grid-row: 2; grid-column: 1 / -1; }
+  .theme-toggle { grid-row: 1; grid-column: 2; padding-inline: 11px; }
+  .scene { height: clamp(300px, 78vw, 400px); border-radius: 18px; }
+  .scene-top, .scene-bottom { left: 11px; right: 11px; }
+  .scene-top { top: 11px; }
+  .scene-bottom { bottom: 11px; }
+  .reading { display: none; }
+  .controls { grid-template-columns: minmax(0, 1fr); gap: 15px; padding: 16px; border-radius: 18px; }
+  .panel + .panel { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; }
+  input[type="range"] { height: 44px; }
+}
+@media (forced-colors: active) {
+  .modes button[aria-pressed="true"], .presets button[aria-pressed="true"] { border-color: Highlight; }
+  input[type="range"] { appearance: auto; }
+  input[type="range"]::-webkit-slider-runnable-track, input[type="range"]::-webkit-slider-thumb { appearance: auto; }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="mast">
+  <div class="title"><h1>波間</h1><span class="brand" aria-hidden="true">NAMIMA</span></div>
+  <p>砂浜の寄せ波から、沖のうねりまで。</p>
+  <button id="theme-toggle" class="theme-toggle" type="button">ライト表示</button>
+</header>
+<div class="studio">
+<div class="view">
+<section class="scene" aria-label="波のシミュレーション">
+  <canvas id="water" aria-hidden="true"></canvas>
+  <canvas id="water-realistic" aria-hidden="true" hidden></canvas>
+  <div class="scene-top"><span class="scene-tag"><span class="dot"></span><span id="scene-name">砂浜</span></span></div>
+  <div class="scene-bottom">
+    <div class="scene-actions">
+      <button id="sound" type="button" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span id="sound-label">音を聴く</span></button>
+      <button id="motion" type="button"><span class="motion-icon" aria-hidden="true"></span><span id="motion-label">一時停止</span></button>
+    </div>
+    <span class="reading" id="reading"></span>
+  </div>
+</section>
+<p id="error" role="status" hidden></p>
+</div>
+<div class="controls">
+  <section class="panel" aria-labelledby="place-title">
+    <h2 id="place-title">場所を選ぶ</h2>
+    <div class="modes" role="group" aria-label="場所">
+      <button type="button" data-mode="shore" aria-pressed="true">砂浜</button>
+      <button type="button" data-mode="offshore" aria-pressed="false">沖</button>
+    </div>
+    <div class="presets" id="presets" role="group" aria-label="波のプリセット"></div>
+  </section>
+  <section class="panel" aria-labelledby="wave-title">
+    <h2 id="wave-title">波を調整</h2>
+    <div class="sliders">
+      <div class="control"><label for="height">波の高さ <output id="height-value" for="height"></output></label><input id="height" type="range" min=".2" max="4" step=".1" value=".7"></div>
+      <div class="control"><label for="period">波の間隔 <output id="period-value" for="period"></output></label><input id="period" type="range" min="3" max="18" step=".5" value="7"></div>
+      <div class="control"><label for="wind">風の強さ <output id="wind-value" for="wind"></output></label><input id="wind" type="range" min="0" max="100" step="1" value="18"></div>
+      <div class="control"><label for="volume">音量 <output id="volume-value" for="volume"></output></label><input id="volume" type="range" min="0" max="100" step="1" value="55"></div>
+    </div>
+  </section>
+</div>
+</div>
+</main>
+<script>
+"use strict";
+
+function createWaterRenderer(canvas) {
+  const gl = canvas.getContext("webgl", {
+    alpha:false, antialias:false, depth:false, stencil:false, powerPreference:"high-performance"
+  });
+  if (!gl || !gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision) return null;
+
+  const vertex = `
+    attribute vec2 aPoint;
+    varying vec2 vPoint;
+    void main() {
+      vPoint = aPoint;
+      gl_Position = vec4(aPoint, 0.0, 1.0);
+    }`;
+  const fragment = `
+    precision highp float;
+    varying vec2 vPoint;
+    uniform float uAspect, uTime, uPhase, uHeight, uPeriod, uWind, uShore;
+    const float TAU = 6.2831853;
+    const vec2 SHORE_NORMAL = vec2(.864, .503);
+    const vec3 SUN = vec3(.361, .102, .927);
+    const vec3 HORIZON = vec3(.79, .72, .62);
+
+    float hash(vec2 p) {
+      vec3 q = fract(vec3(p.xyx) * .1031);
+      q += dot(q, q.yzx + 33.33);
+      return fract((q.x + q.y) * q.z);
+    }
+
+    float noise(vec2 p) {
+      vec2 cell = floor(p);
+      vec2 f = fract(p);
+      vec2 t = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(cell), hash(cell + vec2(1.,0.)), t.x),
+                 mix(hash(cell + vec2(0.,1.)), hash(cell + 1.), t.x), t.y);
+    }
+
+    float textureNoise(vec2 p) {
+      return .55 * noise(p) + .30 * noise(p * 2.07 + 7.8) + .15 * noise(p * 4.21 - 13.1);
+    }
+
+    float lace(vec2 p) {
+      vec2 cell = floor(p);
+      vec2 f = fract(p);
+      float nearest = 8.;
+      float next = 8.;
+      for (int y = -1; y <= 1; y++) {
+        for (int x = -1; x <= 1; x++) {
+          vec2 offset = vec2(float(x),float(y));
+          vec2 sampleCell = cell + offset;
+          vec2 center = vec2(hash(sampleCell), hash(sampleCell + 29.8)) * .85 + .075;
+          vec2 delta = offset + center - f;
+          float distanceSquared = dot(delta,delta);
+          next = min(next, max(nearest, distanceSquared));
+          nearest = min(nearest, distanceSquared);
+        }
+      }
+      return 1. - smoothstep(.025, .16, next - nearest);
+    }
+
+    vec3 skyGradient(vec3 direction) {
+      float elevation = max(direction.y, 0.);
+      float overcast = smoothstep(.48,.94,uWind);
+      vec3 horizon = mix(HORIZON,vec3(.55,.60,.62),overcast);
+      vec3 blue = mix(vec3(.34,.56,.70),vec3(.35,.43,.48),overcast);
+      vec3 zenith = mix(vec3(.23,.44,.62),vec3(.27,.34,.39),overcast);
+      vec3 sky = mix(horizon, blue, smoothstep(0.,.31,elevation));
+      return mix(sky, zenith, smoothstep(.20,.66,elevation));
+    }
+
+    float sunlight() {
+      return 1. - .88 * smoothstep(.48,.94,uWind);
+    }
+
+    vec3 skyColor(vec3 direction) {
+      vec3 sky = skyGradient(direction);
+      vec2 cloudUV = direction.xz / (max(0.,direction.y) + .13) * vec2(2.4,4.3);
+      cloudUV += vec2(uTime * .008, 12.);
+      float clouds = smoothstep(.50 - .16 * uWind,.78,textureNoise(cloudUV));
+      clouds *= smoothstep(.015,.12,direction.y);
+      sky = mix(sky, mix(vec3(.78,.76,.73),vec3(.62,.67,.71),uWind), clouds * (.37 + .34 * uWind));
+      float sunDot = max(0., dot(SUN, direction));
+      float disk = smoothstep(.99970,.99985,sunDot);
+      sky += sunlight() * (vec3(.44,.27,.105) * pow(sunDot, 20.)
+        + vec3(.35,.23,.085) * pow(sunDot, 240.) + vec3(.69,.58,.36) * disk);
+      return sky;
+    }
+
+    float shoreDistance(vec2 p) {
+      return dot(p, SHORE_NORMAL) - 4.25 + .41 * sin(.69 * p.y) + .21 * sin(.39 * p.x + .43 * p.y);
+    }
+
+    float shoreCycle(vec2 p, float distanceToShore) {
+      float wavelength = 2.4 + .63 * uPeriod;
+      return fract(uPhase + distanceToShore / wavelength
+        + .035 * sin(.75 * p.y - .23 * p.x) + .022 * sin(.43 * p.y + .64 * p.x));
+    }
+
+    float oceanHeight(vec2 p, float distanceToShore) {
+      if (uShore > .5) {
+        float cycle = shoreCycle(p, distanceToShore);
+        float breaker = smoothstep(.24,.46,cycle) * (1. - smoothstep(.46,.80,cycle));
+        float shallow = smoothstep(-.55,2.9,distanceToShore);
+        float arrival = fract(uPhase + .035 * sin(.52 * p.y - .42 * p.x));
+        float wash = smoothstep(.38,.63,arrival) * (1. - smoothstep(.63,.97,arrival));
+        wash *= (1. - smoothstep(.4,3.6,distanceToShore));
+        return .018 + wash * (.11 + .064 * uHeight)
+          + shallow * (breaker - .24) * (.16 + .19 * uHeight)
+          + (.008 + .023 * uWind) * sin(dot(p, vec2(3.2,2.7)) + uTime * 2.4);
+      }
+      float k = TAU / (2.8 + .80 * uPeriod);
+      float swell = k * dot(vec2(.27,.96),p) + TAU * uPhase;
+      float crossSwell = k * dot(vec2(-.88,.55),p) * 1.39 + uPhase * 8.4 + .7;
+      float windWaves = dot(p,vec2(1.27,2.7)) + uTime * 3.1;
+      return (.065 + .18 * uHeight) * (
+        .66 * sin(swell) + .13 * sin(2. * swell - .6) + .30 * sin(crossSwell)
+        + (.08 + .20 * uWind) * sin(windWaves));
+    }
+
+    float distanceToSurface(vec3 ray, float distanceAlongRay, float eye) {
+      vec2 p = ray.xz * distanceAlongRay;
+      float distanceToShore = shoreDistance(p);
+      float water = oceanHeight(p, distanceToShore);
+      float terrain = uShore > .5 ? max(-2., -.139 * distanceToShore) : -2.;
+      return eye + ray.y * distanceAlongRay - max(water, terrain);
+    }
+
+    float traceSurface(vec3 ray, float eye) {
+      float flatWater = -eye / ray.y;
+      float nearest = flatWater;
+      if (uShore > .5) {
+        float bottomSlope = .139 * dot(ray.xz, SHORE_NORMAL);
+        float sand = (eye - .139 * 4.25) / max(.0001, -ray.y - bottomSlope);
+        nearest = min(nearest, sand);
+      }
+      // At grazing angles the resolved wavelets supply the detail.
+      if (nearest > 100.) return nearest;
+      float bracket = (.18 + .19 * uHeight) / max(.05, -ray.y);
+      float low = max(0., nearest - bracket);
+      float high = nearest + bracket;
+      for (int step = 1; step <= 8; step++) {
+        float sampleDistance = mix(max(0., nearest - bracket), nearest + bracket, float(step) / 8.);
+        if (distanceToSurface(ray, sampleDistance, eye) < 0.) {
+          high = sampleDistance;
+          break;
+        }
+        low = sampleDistance;
+      }
+      for (int step = 0; step < 4; step++) {
+        float mid = (low + high) * .5;
+        if (distanceToSurface(ray,mid,eye) < 0.) high = mid;
+        else low = mid;
+      }
+      return (low + high) * .5;
+    }
+
+    vec3 waterNormal(vec2 p, float surface, float distanceAlongRay) {
+      const float delta = .12;
+      vec2 px = p + vec2(delta,0.);
+      vec2 pz = p + vec2(0.,delta);
+      float x = (oceanHeight(px,shoreDistance(px)) - surface) / delta;
+      float z = (oceanHeight(pz,shoreDistance(pz)) - surface) / delta;
+      vec2 d1 = vec2(1.33,4.51), d2 = vec2(5.33,-3.20), d3 = vec2(-9.2,8.3);
+      float warp = .60 * sin(p.x * .97 + p.y * .31);
+      vec2 ripples = d1 * cos(dot(d1,p) + uTime * 3.5 + warp) * .020;
+      ripples += d2 * cos(dot(d2,p) - uTime * 4.2 - warp) * .015;
+      ripples += d3 * cos(dot(d3,p) + uTime * 5.9 + .40 * warp) * .008;
+      float falloff = 1. - smoothstep(18.,112.,distanceAlongRay);
+      vec2 slope = vec2(x,z) + ripples * (.38 + 1.21 * uWind) * falloff;
+      return normalize(vec3(-slope.x,1.,-slope.y));
+    }
+
+    vec3 shadeSand(vec2 p, float distanceToShore, float water, vec3 ray) {
+      float grain = noise(p * 51.) - .5;
+      float streaks = textureNoise(p * vec2(3.6,7.4)) - .5;
+      float wet = smoothstep(-2.6,-.42,distanceToShore);
+      float film = wet * exp(-5.0 * abs(water + .139 * distanceToShore));
+      vec3 sand = mix(vec3(.72,.57,.40), vec3(.41,.32,.23), wet);
+      sand += grain * .085 + streaks * .105;
+      vec3 reflection = skyGradient(reflect(ray, vec3(-.116,.991,-.067)));
+      return mix(sand, reflection, film * .42);
+    }
+
+    float surfaceFoam(vec2 p, float distanceToShore, float depth, float surface, float distanceAlongRay) {
+      float fineDetail = 1. - smoothstep(35.,110.,distanceAlongRay);
+      float foam = 0.;
+      if (uShore > .5) {
+        float cycle = shoreCycle(p, distanceToShore);
+        float breaking = smoothstep(.365,.475,cycle) * (1. - smoothstep(.51,.74,cycle));
+        breaking *= smoothstep(.3,2.2,distanceToShore)
+          * (1. - smoothstep(9.,17.,distanceToShore))
+          * (.67 + .20 * min(uHeight,2.3));
+        float wash = exp(-max(0.,depth) * (9. - .8 * min(uHeight,4.)));
+        float film = (1. - smoothstep(.02,.30,depth)) * .78;
+        foam = max(breaking, max(wash * .88, film));
+      } else {
+        float whitecaps = smoothstep(.43,.86,uWind + uHeight * .075);
+        float patch = noise(p * vec2(.37,.59) + vec2(uTime * .21,0.));
+        foam = smoothstep(.18,.58,surface) * whitecaps * (.50 + .52 * patch);
+      }
+      if (foam < .02 || fineDetail < .01) return 0.;
+      vec2 pattern = p + vec2(.22,.43) * uTime;
+      float turbulence = textureNoise(pattern * vec2(1.8,2.6));
+      float bubbles = lace(pattern * 7.0 + turbulence * 2.);
+      float specks = noise(pattern * 26.);
+      float white = smoothstep(.31,.76,foam * (.64 + turbulence * .70) + bubbles * .23);
+      float traces = bubbles * smoothstep(.22,.53,foam) * (.20 + .42 * turbulence);
+      return clamp((white * (.77 + specks * .23) + traces) * fineDetail, 0., .97);
+    }
+
+    vec3 shadeWater(vec2 p, float distanceToShore, float surface, vec3 ray, float distanceAlongRay) {
+      float depth = uShore > .5 ? max(0.,surface + .139 * distanceToShore) : 5.;
+      vec3 normal = waterNormal(p, surface, distanceAlongRay);
+      vec3 reflection = reflect(ray, normal);
+      float facing = clamp(dot(-ray, normal), 0., 1.);
+      float fresnel = .023 + .88 * pow(1. - facing, 5.);
+      float sunFacing = max(0.,dot(normal,SUN));
+      float detail = 1. - smoothstep(30.,110.,distanceAlongRay);
+      float shallow = exp(-2.1 * depth);
+      float bottomPattern = textureNoise(p * vec2(2.8,4.6));
+      float caustics = smoothstep(.5,.74,bottomPattern) * shallow * detail;
+      vec3 sea = mix(vec3(.042,.231,.276),vec3(.17,.48,.44), exp(-depth * .64));
+      sea = mix(sea, vec3(.60,.53,.37), shallow * .64);
+      sea *= .76 + .55 * sunFacing + .24 * normal.z;
+      sea += caustics * vec3(.11,.13,.085);
+      vec3 reflectedSky = skyGradient(reflection);
+      float reflectionSun = max(0.,dot(reflection,SUN));
+      reflectedSky += vec3(.39,.245,.11) * pow(reflectionSun,24.) * sunlight();
+      float gloss = pow(reflectionSun, 55. - uWind * 23.);
+      float sparks = pow(reflectionSun, 245. - 85. * uWind);
+      vec3 water = mix(sea, reflectedSky, fresnel);
+      water += vec3(1.0,.71,.37) * (gloss * .30 + sparks * .66) * sunlight();
+      float foam = surfaceFoam(p, distanceToShore, depth, surface, distanceAlongRay);
+      vec3 froth = mix(vec3(.60,.75,.73),vec3(.99,.95,.82),.50 + .45 * sunFacing);
+      return mix(water, froth, foam);
+    }
+
+    void main() {
+      // A low camera on the beach and a higher viewpoint above open water.
+      float eye = uShore > .5 ? 2.05 : 3.10;
+      float aspect = min(uAspect, 4.0);
+      float focal = .54 * max(1., 1.35 / aspect);
+      vec3 ray = normalize(vec3(vPoint.x * aspect * focal, vPoint.y * .54 - .155, 1.10));
+      vec3 color;
+      if (ray.y > 0.) {
+        color = skyColor(ray);
+      } else {
+        float distanceAlongRay = traceSurface(ray, eye);
+        vec2 p = ray.xz * min(distanceAlongRay, 300.);
+        float distanceToShore = shoreDistance(p);
+        float surface = oceanHeight(p, distanceToShore);
+        if (uShore > .5 && -.139 * distanceToShore > surface) {
+          color = shadeSand(p, distanceToShore, surface, ray);
+        } else {
+          color = shadeWater(p, distanceToShore, surface, ray, distanceAlongRay);
+        }
+        float haze = 1. - exp(-distanceAlongRay * .0064);
+        vec3 horizon = skyGradient(vec3(0.)) + sunlight() * vec3(.26,.16,.052)
+          * pow(max(0.,dot(SUN,ray)),20.);
+        color = mix(color, horizon, haze);
+      }
+      color *= 1. - dot(vPoint * vec2(.14,.19),vPoint * vec2(.14,.19));
+      color += (hash(gl_FragCoord.xy) - .5) * .016;
+      gl_FragColor = vec4(clamp(color,0.,1.),1.);
+    }`;
+
+  function compile(type, source) {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+    gl.deleteShader(shader);
+    return null;
+  }
+
+  const vertexShader = compile(gl.VERTEX_SHADER, vertex);
+  const fragmentShader = compile(gl.FRAGMENT_SHADER, fragment);
+  const program = gl.createProgram();
+  if (!vertexShader || !fragmentShader || !program) {
+    if (vertexShader) gl.deleteShader(vertexShader);
+    if (fragmentShader) gl.deleteShader(fragmentShader);
+    if (program) gl.deleteProgram(program);
+    return null;
+  }
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  gl.linkProgram(program);
+  gl.deleteShader(vertexShader);
+  gl.deleteShader(fragmentShader);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    return null;
+  }
+
+  const buffer = gl.createBuffer();
+  if (!buffer) {
+    gl.deleteProgram(program);
+    return null;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  gl.useProgram(program);
+  const point = gl.getAttribLocation(program, "aPoint");
+  gl.enableVertexAttribArray(point);
+  gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
+  const uniforms = Object.fromEntries(
+    ["Aspect", "Time", "Phase", "Height", "Period", "Wind", "Shore"]
+      .map(name => [name, gl.getUniformLocation(program, "u" + name)])
+  );
+
+  return {
+    resize(width, height) {
+      const aspect = width / height;
+      const scale = Math.min(1.5, Math.max(1, devicePixelRatio || 1), Math.sqrt(500000 / (width * height)));
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      gl.viewport(0,0,canvas.width,canvas.height);
+      gl.uniform1f(uniforms.Aspect, aspect);
+    },
+    draw(settings, motion) {
+      gl.uniform1f(uniforms.Time, motion.time);
+      gl.uniform1f(uniforms.Phase, motion.phase);
+      gl.uniform1f(uniforms.Height, settings.height);
+      gl.uniform1f(uniforms.Period, settings.period);
+      gl.uniform1f(uniforms.Wind, settings.wind / 100);
+      gl.uniform1f(uniforms.Shore, settings.mode === "shore" ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+  };
+}
+
+const presets = [
+  { name:"凪の浜", mode:"shore", height:.7, period:7, wind:18 },
+  { name:"荒い浜", mode:"shore", height:2.3, period:5, wind:52 },
+  { name:"長いうねり", mode:"offshore", height:2.5, period:15, wind:11 },
+  { name:"風波", mode:"offshore", height:1.4, period:4.5, wind:67 },
+  { name:"荒天の沖", mode:"offshore", height:4, period:9, wind:92 }
+];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const settings = { ...presets[0], volume:55, preset:0 };
+const motion = { playing:!reducedMotion.matches, time:0, phase:.16, last:performance.now() };
+const $ = id => document.getElementById(id);
+const themeToggle = $("theme-toggle");
+function updateThemeButton() {
+  themeToggle.textContent = document.documentElement.dataset.theme === "light" ? "ダーク表示" : "ライト表示";
+}
+updateThemeButton();
+themeToggle.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(theme);
+  updateThemeButton();
+  try {
+    localStorage.setItem("namima-theme", theme);
+  } catch {
+    // The switch still works for the current page without storage.
+  }
+});
+const canvas = $("water");
+const ctx = canvas.getContext("2d");
+const scene = canvas.parentElement;
+const realisticCanvas = $("water-realistic");
+let waterRenderer = typeof createWaterRenderer === "function" ? createWaterRenderer(realisticCanvas) : null;
+canvas.hidden = Boolean(waterRenderer);
+realisticCanvas.hidden = !waterRenderer;
+const modes = [...document.querySelectorAll("[data-mode]")];
+const tau = 2 * Math.PI;
+const fract = value => value - Math.floor(value);
+const seed = value => fract(Math.sin(value * 127.1 + 53.9) * 43758.5453);
+const unit = {
+  height:value => value.toFixed(1) + " m",
+  period:value => value.toFixed(1) + " 秒",
+  wind:value => value + "%",
+  volume:value => value + "%"
+};
+const sliders = Object.keys(unit);
+const presetButtons = presets.map((preset, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = preset.name;
+  button.addEventListener("click", () => applyPreset(index));
+  $("presets").append(button);
+  return button;
+});
+
+function advance(now) {
+  if (now <= motion.last) return;
+  const delta = (now - motion.last) / 1000;
+  motion.last = now;
+  if (motion.playing) {
+    motion.time += delta;
+    motion.phase += delta / settings.period;
+  }
+}
+
+function waveAt(phase) {
+  const cycle = fract(phase);
+  const swell = (1 - Math.cos(tau * cycle)) * .5;
+  const crest = Math.exp(-Math.pow((cycle - .46) / .11, 2));
+  const wash = Math.exp(-Math.pow((cycle - .64) / .19, 2));
+  return { swell, crest, wash };
+}
+
+function updateControls() {
+  for (const key of sliders) {
+    const input = $(key);
+    const value = unit[key](settings[key]);
+    input.value = settings[key];
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const percent = (settings[key] - min) / (max - min) * 100;
+    input.style.setProperty("--position", percent + "%");
+    $(key + "-value").value = value;
+    input.setAttribute("aria-valuetext", value);
+  }
+  modes.forEach(button => button.setAttribute("aria-pressed", button.dataset.mode === settings.mode));
+  presetButtons.forEach((button, index) => button.setAttribute("aria-pressed", index === settings.preset));
+  $("scene-name").textContent = settings.mode === "shore" ? "砂浜" : "沖";
+  $("reading").textContent = unit.height(settings.height) + "　/　" + unit.period(settings.period);
+}
+
+function applyPreset(index) {
+  advance(performance.now());
+  Object.assign(settings, presets[index], { preset:index });
+  updateControls();
+  redraw();
+  updateAudio();
+}
+
+modes.forEach(button => button.addEventListener("click", () => {
+  if (settings.mode !== button.dataset.mode) applyPreset(presets.findIndex(preset => preset.mode === button.dataset.mode));
+}));
+for (const key of sliders) {
+  $(key).addEventListener("input", event => {
+    advance(performance.now());
+    settings[key] = Number(event.target.value);
+    if (key !== "volume") settings.preset = -1;
+    updateControls();
+    redraw();
+    updateAudio();
+  });
+}
+
+let audio;
+let soundOn = false;
+let soundBusy = false;
+
+function createAudio(context) {
+  const master = context.createGain();
+  master.gain.value = 0;
+  const compressor = context.createDynamicsCompressor();
+  compressor.threshold.value = -13;
+  compressor.knee.value = 10;
+  compressor.ratio.value = 8;
+  compressor.attack.value = .003;
+  compressor.release.value = .16;
+  const highShelf = context.createBiquadFilter();
+  highShelf.type = "highshelf";
+  highShelf.frequency.value = 3400;
+  highShelf.gain.value = -3;
+  master.connect(compressor).connect(highShelf).connect(context.destination);
+
+  function noiseSource(seconds, spread, granular) {
+    const rate = context.sampleRate;
+    const buffer = context.createBuffer(2, Math.ceil(seconds * rate), rate);
+    const left = buffer.getChannelData(0);
+    const right = buffer.getChannelData(1);
+    const center = Math.sqrt(1 - spread * spread);
+    const noise = () => Math.random() * 2 - 1;
+    const color = 1 - Math.exp(-2 * Math.PI * 400 / rate);
+    const grainResponse = 1 - Math.exp(-1 / (.009 * rate));
+    let slowLeft = 0;
+    let slowRight = 0;
+    let grain = .7;
+    let nextGrain = 0;
+    let grainTarget = grain;
+
+    for (let i = 0; i < left.length; i++) {
+      const shared = center * noise();
+      const dryLeft = shared + spread * noise();
+      const dryRight = shared + spread * noise();
+      if (granular) {
+        // Small, irregular bursts give the foam its fizz and the backwash its grit.
+        if (i >= nextGrain) {
+          nextGrain = i + (.012 + .11 * Math.random() ** 2) * rate;
+          grainTarget = .47 + Math.random() ** 2 * .7;
+        }
+        grain += grainResponse * (grainTarget - grain);
+        left[i] = dryLeft * grain;
+        right[i] = dryRight * grain;
+      } else {
+        slowLeft += color * (dryLeft - slowLeft);
+        slowRight += color * (dryRight - slowRight);
+        left[i] = .48 * dryLeft + 2.2 * slowLeft;
+        right[i] = .48 * dryRight + 2.2 * slowRight;
+      }
+    }
+
+    const overlap = Math.round(.032 * rate);
+    for (let i = 0; i < overlap; i++) {
+      const angle = i / (overlap - 1) * Math.PI * .5;
+      const fadeOut = Math.cos(angle);
+      const fadeIn = Math.sin(angle);
+      const end = left.length - overlap + i;
+      left[end] = left[end] * fadeOut + left[i] * fadeIn;
+      right[end] = right[end] * fadeOut + right[i] * fadeIn;
+    }
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.loopStart = overlap / rate;
+    return source;
+  }
+
+  const water = noiseSource(19.31, .48, false);
+  const bubbles = noiseSource(13.71, .88, true);
+  const bands = [
+    { name:"swell",    source:water,   low:39,  high:520 },
+    { name:"breaking", source:water,   low:110, high:1350 },
+    { name:"foam",     source:bubbles, low:540, high:3450 },
+    { name:"backwash", source:bubbles, low:1250, high:6500 },
+    { name:"wind",     source:water,   low:155, high:820 }
+  ];
+  const layers = Object.fromEntries(bands.map(({ name, source, low, high }) => {
+    const highpass = context.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.value = low;
+    highpass.Q.value = -3;
+    const lowpass = context.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.frequency.value = high;
+    lowpass.Q.value = -3;
+    const gain = context.createGain();
+    gain.gain.value = 0;
+
+    // The upper layers move across the stereo field; the low swell stays centered.
+    const panner = context.createStereoPanner?.();
+    source.connect(highpass).connect(lowpass).connect(gain);
+    if (panner) gain.connect(panner).connect(master);
+    else gain.connect(master);
+    return [name, { gain:gain.gain, cutoff:lowpass.frequency, pan:panner?.pan }];
+  }));
+
+  water.start();
+  bubbles.start();
+  return { context, master, layers };
+}
+
+function updateAudio() {
+  if (!audio) return;
+  const { context, master, layers } = audio;
+  const { phase, time, playing } = motion;
+  const { swell } = waveAt(phase);
+  const level = (settings.height / 4) ** .65;
+  const breeze = settings.wind / 100;
+  const shore = settings.mode === "shore";
+  const now = context.currentTime;
+  master.gain.setTargetAtTime(soundOn && playing ? settings.volume / 100 * .56 : 0, now, .055);
+
+  const cycle = Math.floor(phase);
+  const cycleTime = fract(phase);
+  const waveSize = .75 + .47 * seed(cycle + 41);
+  const lateral = (seed(cycle + 203) - .5) * .54;
+  const previousLateral = (seed(cycle + 202) - .5) * .54;
+  const pan = previousLateral + (lateral - previousLateral) * Math.min(1, cycleTime * 3);
+  const pulse = (center, rise, decay = rise) => {
+    const offset = cycleTime - center;
+    const distance = offset - Math.round(offset);
+    return Math.exp(-((distance / (distance < 0 ? rise : decay)) ** 2));
+  };
+
+  const approach = pulse(.37, .25, .23);
+  const breakage = pulse(.46, .054, .13);
+  const wash = pulse(.59, .105, .24);
+  const retreat = pulse(.79, .13, .095);
+  const sideBreak = pulse(.49 + .06 * seed(cycle + 63), .03, .10);
+  const longSwell = .5 - .5 * Math.cos(phase * 2.71 + .4);
+  const gust = .54 + .27 * Math.sin(time * .51 + Math.sin(time * .17))
+    + .19 * Math.sin(time * 1.73);
+  const chop = .5 - .5 * Math.cos(time * 3.9 + Math.sin(time * .59));
+
+  const change = (name, gain, cutoff, stereo, response) => {
+    const layer = layers[name];
+    layer.gain.setTargetAtTime(gain, now, response);
+    layer.cutoff.setTargetAtTime(cutoff, now, .12);
+    layer.pan?.setTargetAtTime(stereo, now, .22);
+  };
+
+  if (shore) {
+    change("swell", .12 + waveSize * (.32 + level * .76) * approach,
+      215 + 235 * approach + 175 * level, pan * .24, .10);
+    change("breaking", waveSize * (.19 + level * .74) * (breakage + sideBreak * .18),
+      870 + 680 * breakage + 320 * level, pan, .032);
+    change("foam", .025 + waveSize * (.21 + level * .49) * (wash + sideBreak * .21),
+      1900 + 1750 * breakage + 760 * wash, -pan * .55, .064);
+    change("backwash", waveSize * (.09 + level * .25) * retreat,
+      2900 + 2300 * retreat, pan * .58, .10);
+  } else {
+    const heave = swell * .66 + longSwell * .34;
+    const whitecaps = breeze * (.24 + .76 * level) * (.33 + .67 * chop);
+    change("swell", .16 + (.37 + level * .91) * heave,
+      190 + 140 * heave + 190 * level, pan * .24, .13);
+    change("breaking", whitecaps * (.085 + .18 * wash),
+      710 + 710 * whitecaps, pan, .085);
+    change("foam", whitecaps * (.15 + wash * .18),
+      1770 + 1500 * whitecaps, -pan, .11);
+    change("backwash", whitecaps * .045, 3080, pan * .57, .16);
+  }
+  change("wind", breeze * (shore ? .17 : .32) * (.47 + gust * .74),
+    390 + 680 * gust + 415 * breeze, Math.sin(time * .36) * .28, .19);
+}
+
+$("sound").addEventListener("click", async () => {
+  if (soundBusy) return;
+  $("error").hidden = true;
+  if (soundOn) {
+    soundOn = false;
+  } else {
+    soundBusy = true;
+    let context;
+    try {
+      if (!audio) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        context = new AudioContext();
+        audio = createAudio(context);
+      }
+      await audio.context.resume();
+      soundOn = true;
+      if (!motion.playing) setPlaying(true);
+    } catch {
+      if (context && !audio) context.close().catch(() => {});
+      $("error").textContent = "音声を開始できませんでした。ブラウザの音声設定を確認して、もう一度お試しください。";
+      $("error").hidden = false;
+    } finally {
+      soundBusy = false;
+    }
+  }
+  $("sound").setAttribute("aria-pressed", soundOn);
+  $("sound-label").textContent = soundOn ? "音をミュート" : "音を聴く";
+  updateAudio();
+});
+
+function setPlaying(playing) {
+  advance(performance.now());
+  motion.playing = playing;
+  scene.dataset.paused = String(!playing);
+  $("motion-label").textContent = playing ? "一時停止" : "波を再開";
+  updateAudio();
+  redraw();
+}
+
+$("motion").addEventListener("click", () => setPlaying(!motion.playing));
+reducedMotion.addEventListener("change", event => setPlaying(!event.matches));
+
+function gradient(top, bottom, stops) {
+  const result = ctx.createLinearGradient(0, top, 0, bottom);
+  for (const [offset, color] of stops) result.addColorStop(offset, color);
+  return result;
+}
+
+function trace(width, step, point) {
+  ctx.beginPath();
+  for (let x = 0; x <= width + step; x += step) {
+    const y = point(x);
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+}
+
+function drawSky(width, horizon) {
+  ctx.fillStyle = gradient(0, horizon, [[0,"#37596a"],[.72,"#7d9a9e"],[1,"#c3b6a1"]]);
+  ctx.fillRect(0, 0, width, horizon);
+  const x = width * .72;
+  const y = horizon * .54;
+  const radius = Math.max(11, horizon * .12);
+  const glow = ctx.createRadialGradient(x,y,2,x,y,radius * 5);
+  glow.addColorStop(0,"#ffe7b9a8");
+  glow.addColorStop(1,"#ffe7b900");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0,0,width,horizon);
+  ctx.beginPath();
+  ctx.arc(x,y,radius,0,tau);
+  ctx.fillStyle = "#f6deb0";
+  ctx.fill();
+  for (let i = 1; i < 15; i++) {
+    const cloudY = horizon * (.22 + seed(i) * .72);
+    const cloudX = width * seed(i + 44);
+    const length = width * (.06 + seed(i + 79) * .24);
+    ctx.fillStyle = i % 3 === 0 ? "#e7dbc822" : "#243f5020";
+    ctx.fillRect(cloudX - length * .5, cloudY, length, 1 + seed(i + 2) * 2);
+  }
+}
+
+function drawSea(width, height, horizon, shore) {
+  const strength = settings.height / 4;
+  const wind = settings.wind / 100;
+  const { time, phase } = motion;
+  ctx.fillStyle = gradient(horizon,height, shore
+    ? [[0,"#56777a"],[.25,"#226367"],[.65,"#27847e"],[1,"#80b0a0"]]
+    : [[0,"#446771"],[.4,"#184d59"],[1,"#092a37"]]);
+  ctx.fillRect(0,horizon,width,height-horizon);
+  ctx.lineWidth = 1;
+  const step = Math.max(4, Math.ceil(width / 155));
+  for (let i = 0; i < 30; i++) {
+    const position = fract((i + .4) / 30 + phase * .115);
+    const depth = Math.pow(position, 2.1);
+    const y = horizon + depth * (height - horizon);
+    const amplitude = depth * (2 + 22 * strength) * (shore ? .58 : 1);
+    const wave = x => y
+      + Math.sin(x / width * (4.1 + wind) + phase * tau - i * .79) * amplitude
+      + Math.sin(x / width * 13 + time * (1 + wind) + i * 1.7) * amplitude * (.1 + wind * .27);
+    trace(width, step, wave);
+    for (let x = Math.ceil(width / step) * step; x >= 0; x -= step) {
+      ctx.lineTo(x,wave(x) + .55 + depth * (2.5 + strength * 8));
+    }
+    ctx.closePath();
+    ctx.fillStyle = i % 4 === 0 ? "#b4dbca2b" : "#0d354043";
+    ctx.fill();
+    trace(width, step, wave);
+    ctx.strokeStyle = i % 3 === 0 ? "#bfe1cf43" : "#83c1b72e";
+    ctx.stroke();
+    if (!shore && depth > .12 && (i % 4 === 0 || wind > .68)) {
+      const start = width * seed(i + 90);
+      const length = width * (.04 + .17 * seed(i + 54));
+      ctx.beginPath();
+      for (let x = start; x < start + length; x += step) {
+        const offset = wave(x);
+        if (x === start) ctx.moveTo(x, offset);
+        else ctx.lineTo(x, offset);
+      }
+      ctx.strokeStyle = "rgba(223,245,228," + (.16 + wind * .26) * (1 - Math.pow(depth,4)) + ")";
+      ctx.stroke();
+    }
+  }
+  for (let i = 1; i <= 95; i++) {
+    const depth = Math.pow(seed(i + 146),2);
+    const y = horizon + depth * (height - horizon);
+    const length = (1 + depth * 11) * (1 + wind * .4);
+    const x = width * (.72 + (seed(i + 228) - .5) * (.07 + depth * .62));
+    const shine = (.5 + .5 * Math.sin(time * (1.2 + wind) + i * 1.83)) * (.17 + depth * .2);
+    ctx.fillStyle = "rgba(255,219,166," + shine + ")";
+    ctx.fillRect(x,y,length,1);
+  }
+}
+
+function drawBeach(width, height, horizon) {
+  const { swell, crest, wash } = waveAt(motion.phase);
+  const strength = settings.height / 4;
+  const wind = settings.wind / 100;
+  const step = Math.max(3, Math.ceil(width / 175));
+  const base = x => height * (.69 + .27 * x / width) + Math.sin(x / width * 4.8 - .35) * height * .075;
+  const edge = x => base(x) + height * (swell * (.041 + strength * .085) - .035)
+    + Math.sin(x / width * 15 + motion.phase * tau) * (2 + strength * 3)
+    + Math.sin(x / width * 41 - motion.time * 1.25) * (1 + wind * 1.5);
+
+  trace(width, step, edge);
+  ctx.lineTo(width + step,height);
+  ctx.lineTo(0,height);
+  ctx.closePath();
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = gradient(horizon,height, [[0,"#6a817c"],[.56,"#9a9280"],[1,"#c9aa8a"]]);
+  ctx.fillRect(0,horizon,width,height-horizon);
+  for (let i = 0; i < 16; i++) {
+    trace(width, step, x => base(x) + height * (.07 + i * .021) + Math.sin(x / width * 13 + i) * 2);
+    ctx.strokeStyle = i % 3 === 0 ? "#685e4f32" : "#f8d9a625";
+    ctx.stroke();
+  }
+  for (let i = 1; i < 300; i++) {
+    const x = seed(i + 500) * width;
+    const y = (.63 + seed(i + 611) * .37) * height;
+    ctx.fillStyle = i % 2 ? "#5c534b33" : "#ffdfb244";
+    ctx.fillRect(x,y,1 + seed(i + 4) * 1.7,1);
+  }
+  ctx.restore();
+
+  const foamWidth = 3 + crest * 8 + wash * 6 + strength * 4;
+  for (let band = 0; band < 5; band++) {
+    trace(width, step, x => edge(x) - band * foamWidth * .67
+      - Math.sin(x / width * (29 + band) + band * 2 + motion.time * .8) * (1 + band * .5));
+    ctx.strokeStyle = "rgba(220,244,224," + (.75 / (band + 1) + crest * .11) + ")";
+    ctx.lineWidth = band === 0 ? 1.8 + crest * 1.5 : 1;
+    ctx.stroke();
+  }
+  for (let i = 1; i <= 140; i++) {
+    const x = seed(i + 730) * width;
+    const drift = fract(seed(i + 883) + motion.phase * .7);
+    const y = edge(x) - drift * foamWidth * (2 + wind);
+    ctx.fillStyle = "rgba(238,248,222," + (1-drift) * (.17 + wash * .25) + ")";
+    ctx.fillRect(x,y,1 + seed(i + 2) * 3,1);
+  }
+}
+
+let width = 0;
+let height = 0;
+let frame = 0;
+function redraw() {
+  if (!frame && !document.hidden) frame = requestAnimationFrame(render);
+}
+function render(now) {
+  frame = 0;
+  advance(now);
+  if (width && height) {
+    if (waterRenderer) {
+      waterRenderer.draw(settings, motion);
+    } else {
+      const shore = settings.mode === "shore";
+      const horizon = height * (shore ? .32 : .29);
+      drawSky(width, horizon);
+      drawSea(width, height, horizon, shore);
+      if (shore) drawBeach(width, height, horizon);
+    }
+  }
+  if (motion.playing) redraw();
+}
+
+function resizeScene() {
+  const bounds = (waterRenderer ? realisticCanvas : canvas).getBoundingClientRect();
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  width = bounds.width;
+  height = bounds.height;
+  if (!width || !height) return;
+  if (waterRenderer) {
+    waterRenderer.resize(width, height);
+  } else {
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.setTransform(scale,0,0,scale,0,0);
+  }
+  redraw();
+}
+new ResizeObserver(resizeScene).observe(scene);
+realisticCanvas.addEventListener("webglcontextlost", () => {
+  waterRenderer = null;
+  realisticCanvas.hidden = true;
+  canvas.hidden = false;
+  resizeScene();
+});
+document.addEventListener("visibilitychange", redraw);
+setInterval(() => {
+  if (soundOn) {
+    advance(performance.now());
+    updateAudio();
+  }
+}, 45);
+
+updateControls();
+setPlaying(motion.playing);
+</script>
+</body>
+</html>

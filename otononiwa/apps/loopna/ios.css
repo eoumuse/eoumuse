@@ -1,0 +1,19 @@
+html { color-scheme:dark; background:#101012; -webkit-text-size-adjust:100%; }
+body { margin:0; background:#101012; }
+#touch-grain-space { max-width:1280px; margin:0 auto; padding-bottom:12px; }
+#touch-grain-space .instrument { border-radius:0; }
+#touch-grain-space button, #touch-grain-space summary { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+#touch-grain-space .scene { height:clamp(300px,49svh,640px); }
+@media(min-width:700px) and (orientation:portrait) {
+  #touch-grain-space .scene { height:52svh; }
+}
+@media(max-width:600px) {
+  #touch-grain-space .identity { flex-wrap:nowrap; gap:16px; flex-basis:100%; }
+  #touch-grain-space .brand { white-space:nowrap; }
+  #touch-grain-space .tempo { max-width:none; }
+  #touch-grain-space .file-button { margin-left:auto; }
+  #touch-grain-space .field-hint { bottom:12px; left:12px; right:12px; }
+}
+@media(orientation:landscape) and (max-height:500px) {
+  #touch-grain-space .scene { height:68svh; min-height:220px; }
+}

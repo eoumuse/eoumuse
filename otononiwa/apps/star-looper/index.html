@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Granular Orbit Looper</title>
+    <link rel="stylesheet" href="./styles.css?v=20260711-star-125">
+  </head>
+  <body>
+    <main class="app" id="app">
+      <canvas id="orbitCanvas" aria-hidden="true"></canvas>
+
+      <section class="drop-zone" id="dropZone" aria-label="Audio sample drop zone">
+        <input id="fileInput" type="file" accept="audio/*">
+        <button class="drop-button" id="loadButton" type="button">
+          <span class="button-title">DROP SAMPLE</span>
+          <span class="button-subtitle" id="sampleName">black star accepts audio</span>
+        </button>
+      </section>
+
+      <header class="topbar">
+        <div>
+          <p class="kicker">GRANULAR ORBIT</p>
+          <h1>sample star looper</h1>
+        </div>
+        <div class="transport-row">
+          <button class="transport load" id="replaceButton" type="button" title="Replace sample" disabled>LOAD</button>
+          <button class="transport" id="playButton" type="button" disabled>PLAY</button>
+          <button class="transport rec" id="recButton" type="button" disabled>REC</button>
+        </div>
+      </header>
+
+      <aside class="panel">
+        <div class="status-line">
+          <span id="stateLabel">waiting</span>
+          <span id="timeLabel">00:00</span>
+        </div>
+
+        <div class="mode-row" role="group" aria-label="Mode">
+          <button class="mode active" type="button" data-mode="orbit">ORBIT</button>
+          <button class="mode" type="button" data-mode="rain">RAIN</button>
+          <button class="mode" type="button" data-mode="drift">DRIFT</button>
+        </div>
+
+        <label>
+          <span>DENSITY</span>
+          <input id="density" type="range" min="8" max="58" value="28">
+        </label>
+        <label>
+          <span>GRAIN</span>
+          <input id="grainSize" type="range" min="40" max="420" value="140">
+        </label>
+        <label>
+          <span>SPRAY</span>
+          <input id="spray" type="range" min="0" max="95" value="36">
+        </label>
+        <label>
+          <span>PITCH</span>
+          <input id="pitch" type="range" min="-1200" max="1200" value="0">
+        </label>
+        <label>
+          <span>ORBIT</span>
+          <input id="orbit" type="range" min="0" max="100" value="48">
+        </label>
+        <label>
+          <span>REACT</span>
+          <input id="react" type="range" min="0" max="100" value="68">
+        </label>
+      </aside>
+
+      <footer class="hint" id="hint">
+        drag audio into the black star
+      </footer>
+    </main>
+    <script src="./app.js?v=20260711-star-125"></script>
+  </body>
+</html>

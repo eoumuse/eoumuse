@@ -1,0 +1,18 @@
+GrainWeaver — Harmony Preview
+
+使い方
+1. ZIPを解凍し、index.htmlをPCのブラウザで開きます。
+2. 「▶ デモで試す」を押すと、Aのデモ音源が鳴ります。
+3. TRANSPOSEを上下して、SCALEとCHORDを聴き比べてください。
+   SCALEは指定した音階、CHORDは和音の構成音、FREEは連続的にピッチを動かします。
+4. 自分の音で試すときはDROP SAMPLEから音源を読み込み、SOURCE NOTEに素材の基準音を設定します。
+
+ログインやインストールは不要です。音声はブラウザ内で処理します。
+
+Quick start
+1. Unzip the archive and open index.html in a desktop browser.
+2. Click “▶ デモで試す” to play the built-in A demo.
+3. Move TRANSPOSE and compare SCALE, CHORD and FREE.
+4. To play your own sample, use DROP SAMPLE and set SOURCE NOTE to its reference pitch.
+
+No login or installation is needed. Audio is processed locally in the browser.

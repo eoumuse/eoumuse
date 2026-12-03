@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Isoloopな — Granular Loop Field</title>
+  <link rel="stylesheet" href="./styles.css?v=13" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">I</span><div><strong>Isoloopな</strong><small>GRANULAR LOOP FIELD</small></div></div>
+      <div class="transport-bar">
+        <div class="tempo"><small>TEMPO <button id="detectBpmButton" type="button">AUTO</button></small><input id="tempoInput" type="number" min="40" max="240" step="0.01" value="150.00" aria-label="Tempo BPM" /><em id="tempoState">MANUAL</em></div>
+        <div class="meter"><small>TIME</small><strong>4 / 4</strong></div>
+        <button id="playButton" class="transport-icon play-button" aria-label="Play or pause"><span></span></button>
+        <button id="resetButton" class="transport-icon stop-button" aria-label="Reset field">■</button>
+        <button id="recButton" class="transport-icon rec-button" aria-label="Record WAV">●</button>
+      </div>
+      <div class="header-actions">
+        <div class="status"><span class="status-dot"></span><span id="statusText">AWAITING SIGNAL</span></div>
+        <label class="load-button">LOAD AUDIO<input id="audioFile" type="file" accept="audio/*" /></label>
+      </div>
+    </header>
+
+    <section class="viewport-wrap">
+      <canvas id="field" aria-label="Interactive three-dimensional granular field"></canvas>
+      <div class="viewport-head"><span>FIELD / A</span><span id="viewMode">PERSPECTIVE 42°</span></div>
+      <div class="source-overlay">
+        <small>CURRENT CORPUS</small><strong id="fileName">SYNTHETIC / 00</strong>
+        <div><span>TRANSPORT</span><b id="transportLabel">IDLE</b><span>POSITION</span><b id="timeLabel">00:00.00</b></div>
+      </div>
+      <div class="loop-readout"><span>LOOP VECTOR</span><strong id="loopReadout">18.0 — 73.0</strong></div>
+      <div id="agentTag" class="agent-tag"><span>AGENT 01</span><strong>GRAIN HEAD</strong></div>
+      <div class="canvas-footer"><span>DRAG / GRAIN · WHEEL / ELEVATION · SHIFT + DRAG / ORBIT</span><span id="nodeCount">64 NODES</span></div>
+    </section>
+
+    <section class="device-rack">
+      <article class="device-card device-visual">
+        <div class="device-title"><span class="device-dot"></span><strong>ISOLOOP</strong><small>GRAIN MAP</small></div>
+        <div class="device-orbit"><canvas id="engineViz" aria-label="Live visualization of the Isoloop audio engine"></canvas></div>
+        <div class="device-readout"><small>FIELD</small><strong>A</strong><small>MODE</small><strong id="deviceMode">TRACE</strong></div>
+      </article>
+
+      <article class="device-card grain-device">
+        <div class="device-title"><span class="device-dot on"></span><strong>GRAIN ENGINE</strong></div>
+        <div class="control-list">
+          <div class="control" data-param="size"><div><span>SIZE</span><output>120 ms</output></div><input type="range" min="20" max="500" value="120" /></div>
+          <div class="control" data-param="density"><div><span>DENSITY</span><output>8.2 /s</output></div><input type="range" min="1" max="20" step="0.1" value="8.2" /></div>
+          <div class="control" data-param="scatter"><div><span>SCATTER</span><output>34 %</output></div><input type="range" min="0" max="100" value="34" /></div>
+          <div class="control" data-param="pitch"><div><span>PITCH</span><output>+0.0 st</output></div><input type="range" min="-12" max="12" step="0.1" value="0" /></div>
+          <div class="control" data-param="feedback"><div><span>FEEDBACK</span><output>42 %</output></div><input type="range" min="0" max="92" value="42" /></div>
+          <div class="control" data-param="drift"><div><span>DRIFT</span><output>16 %</output></div><input type="range" min="0" max="100" value="16" /></div>
+        </div>
+      </article>
+
+      <article class="device-card mode-device">
+        <div class="device-title"><span class="device-dot on"></span><strong>MORPH</strong></div>
+        <div class="mode-switch"><button class="active" data-mode="trace">TRACE</button><button data-mode="orbit">ORBIT</button><button data-mode="rain">RAIN</button></div>
+        <button id="freezeButton" class="freeze-button"><span>◇</span> FREEZE</button>
+      </article>
+
+      <article class="device-card output-device">
+        <div class="device-title"><span class="device-dot"></span><strong>OUTPUT</strong></div>
+        <div class="gain-knob"><input id="gainInput" type="range" min="-48" max="0" step="0.1" value="0" aria-label="Output gain in decibels" /><i></i></div>
+        <span>GAIN</span><strong id="gainValue">0.00 dB</strong>
+        <div class="output-meter"><i></i><i></i></div>
+      </article>
+    </section>
+
+    <footer class="bottom-bar"><span>ISOLOOP / EXPERIMENT 07</span><div class="wave-strip" id="waveStrip"></div><span>48 KHZ / 24 BIT</span></footer>
+  </main>
+  <script src="./app.js?v=35"></script>
+</body>
+</html>

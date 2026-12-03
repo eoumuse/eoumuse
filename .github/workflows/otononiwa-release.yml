@@ -1,0 +1,31 @@
+name: Publish Otononiwa update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: otononiwa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check bundled apps
+        run: npm test
+      - name: Package Windows and Mac
+        run: |
+          npm run pack:windows
+          npm run pack:mac
+      - name: Publish versioned downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "JSON.parse(require('fs').readFileSync('package.json')).version")
+          gh release create "otononiwa-v$VERSION" releases/*.zip releases/*.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "音の庭 $VERSION" --notes "Windows: ZIPを展開してStart-Otononiwa.cmdを開く。Mac Apple Silicon: ZIPを展開してStart-Otononiwa.commandを開く。更新前に録音を保存して旧版を終了してください。"

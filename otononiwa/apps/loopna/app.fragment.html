@@ -1,0 +1,1147 @@
+<style>
+#touch-grain-space { color-scheme:dark; font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif; }
+#touch-grain-space * { box-sizing:border-box; }
+#touch-grain-space .instrument { --text:#f2e9e1;--quiet:#b9b0a9;--panel:#1b1a1e;--edge:#38353a;color:var(--text);background:#101012;border-radius:22px;overflow:hidden; }
+#touch-grain-space button,#touch-grain-space input { font:inherit; }
+#touch-grain-space button { color:var(--text);cursor:inherit;min-height:44px; }
+#touch-grain-space .top { display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 20px 14px; }
+#touch-grain-space .brand { font-size:20px;font-weight:500;letter-spacing:1px; }
+#touch-grain-space .edition { display:block;font-size:11px;font-weight:400;letter-spacing:0;color:var(--quiet);margin-top:3px; }
+#touch-grain-space .identity { display:flex;align-items:center;gap:20px;flex-wrap:wrap;flex:1 1 280px;min-width:0; }
+#touch-grain-space .tempo { display:block;flex:1 1 160px;max-width:260px;font-size:12px;color:var(--quiet); }
+#touch-grain-space .tempo-heading { display:flex;align-items:center;gap:8px; }
+#touch-grain-space .tempo-heading output { font-size:16px;color:var(--text);min-width:3ch; }
+#touch-grain-space .tempo-bars { margin-left:auto; }
+#touch-grain-space .file-button,#touch-grain-space .tool,#touch-grain-space .demo { border:1px solid var(--edge);border-radius:12px;padding:9px 13px;background:var(--panel);font-size:12px; }
+#touch-grain-space .source-presets { display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 20px 14px; }
+#touch-grain-space .preset-heading { font-size:12px;color:var(--quiet);margin-right:3px; }
+#touch-grain-space .source-presets .tool { font-size:14px; }
+#touch-grain-space .source-presets [aria-pressed='true'] { background:#e6b081;border-color:#e6b081;color:#24190f; }
+#touch-grain-space .field { margin:0 12px;position:relative; }
+#touch-grain-space .scene { display:block;width:100%;height:clamp(360px,46vw,500px);background:#0a0a0c;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none; }
+#touch-grain-space .field-hint { position:absolute;left:16px;right:16px;bottom:14px;color:var(--quiet);font-size:12px;pointer-events:none; }
+#touch-grain-space .empty-state { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#e6b080;font-size:18px;font-weight:400;letter-spacing:1px; }
+#touch-grain-space .empty-state[hidden] { display:none; }
+#touch-grain-space .enable-audio { pointer-events:auto;border:0;border-radius:28px;background:#e6b081;color:#24190f;padding:14px 22px;font-size:15px; }
+#touch-grain-space .enable-audio[hidden],#touch-grain-space .draw-prompt[hidden] { display:none; }
+#touch-grain-space .space-toolbar { padding:12px 20px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+#touch-grain-space .play { border:0;border-radius:24px;padding:11px 22px;background:#e6b081;color:#24190f;font-size:14px;font-weight:500; }
+#touch-grain-space .space-readout { margin-left:auto;font-size:12px;color:var(--quiet); }
+#touch-grain-space .recorder { margin:12px 20px 0; }
+#touch-grain-space .recording-controls { display:flex;align-items:center;gap:10px;flex-wrap:wrap; }
+#touch-grain-space .record[aria-pressed='true'] { background:#e6b081;color:#24190f;border-color:#e6b081; }
+#touch-grain-space .record-time { color:var(--text);font-size:13px;font-variant-numeric:tabular-nums; }
+#touch-grain-space .record-status { font-size:12px;color:var(--quiet);overflow-wrap:anywhere; }
+#touch-grain-space .recordings { display:grid;gap:6px;margin-top:8px; }
+#touch-grain-space .recordings[hidden],#touch-grain-space .record-time[hidden] { display:none; }
+#touch-grain-space .recording-take { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+#touch-grain-space .recording-name { flex:1 1 160px;color:var(--quiet);font-size:12px;font-variant-numeric:tabular-nums; }
+#touch-grain-space .recording-save { display:inline-flex;align-items:center;min-height:44px;color:var(--text);font-size:12px;padding:9px 13px; }
+#touch-grain-space .recording-audio { display:block;flex:1 1 100%;width:100%;min-width:0;max-width:100%; }
+#touch-grain-space button:disabled { opacity:.4; }
+#touch-grain-space .layers { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 20px; }
+#touch-grain-space .loop { display:grid;grid-template-columns:minmax(0,1fr) 40px;background:var(--panel);border:1px solid var(--edge);border-radius:15px;overflow:hidden;min-width:0; }
+#touch-grain-space .loop.is-selected { border-color:#665a56;background:#252126; }
+#touch-grain-space .select-loop { display:flex;flex-direction:column;gap:7px;align-items:flex-start;justify-content:center;min-width:0;text-align:left;padding:13px;min-height:86px;border:0;background:transparent;font-size:13px; }
+#touch-grain-space .loop-line { display:flex;flex-direction:column;align-items:flex-start;gap:10px; }
+#touch-grain-space .dot { width:28px;height:3px;flex:0 0 3px;border-radius:8px;background:var(--loop-color);box-shadow:0 0 12px var(--loop-color); }
+#touch-grain-space .loop-detail { color:var(--quiet);font-size:11px; }
+#touch-grain-space .toggle-loop { background:#242126;border:0;border-left:1px solid var(--edge);padding:4px;font-size:11px; }
+#touch-grain-space .toggle-loop[aria-pressed='true'] { color:var(--loop-color); }
+#touch-grain-space .loop-volume { grid-column:1/-1;display:block;min-width:0;padding:8px 12px;border-top:1px solid var(--edge); }
+#touch-grain-space .loop-volume-head { display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--quiet); }
+#touch-grain-space .loop-volume input[type='range'] { accent-color:var(--loop-color); }
+#touch-grain-space .source { margin:0 20px;padding-top:10px;border-top:1px solid var(--edge); }
+#touch-grain-space .source-meta { display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--quiet); }
+#touch-grain-space .source-name { overflow-wrap:anywhere; }
+#touch-grain-space .source-name strong { font-weight:500;color:var(--text);margin-right:8px; }
+#touch-grain-space .source-actions { display:flex;align-items:center;gap:8px;flex-wrap:wrap; }
+#touch-grain-space .grain-count { color:var(--quiet);font-variant-numeric:tabular-nums; }
+#touch-grain-space .wave { display:block;width:100%;height:76px;touch-action:none; }
+#touch-grain-space .ticks { display:flex;justify-content:space-between;font-size:11px;color:var(--quiet);font-variant-numeric:tabular-nums;padding-bottom:6px; }
+#touch-grain-space .advanced { margin:12px 20px 0;border-top:1px solid var(--edge); }
+#touch-grain-space summary { padding:12px 0;min-height:44px;font-size:13px;color:var(--quiet); }
+#touch-grain-space .modes { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding-bottom:14px; }
+#touch-grain-space .mode { padding:9px 6px;border:1px solid var(--edge);border-radius:12px;background:var(--panel);font-size:13px; }
+#touch-grain-space .mode[aria-pressed='true'] { border-color:#e6b081;background:#e6b081;color:#24190f; }
+#touch-grain-space .editor { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px; }
+#touch-grain-space .editor-title { grid-column:1/-1;font-size:12px;color:var(--quiet); }
+#touch-grain-space .control { display:block;min-width:0; }
+#touch-grain-space .control-head { display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--quiet); }
+#touch-grain-space output { font-size:12px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap; }
+#touch-grain-space input[type='range'] { display:block;width:100%;margin:0;min-height:36px;accent-color:#e6b081; }
+#touch-grain-space .camera { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:14px; }
+#touch-grain-space .camera label { min-width:0;color:var(--quiet);font-size:12px; }
+#touch-grain-space .camera-head { display:flex;justify-content:space-between;gap:3px; }
+#touch-grain-space .footer { display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px 18px; }
+#touch-grain-space .status { font-size:12px;color:var(--quiet);overflow-wrap:anywhere; }
+#touch-grain-space .error { color:#ffbca5; }
+#touch-grain-space button:focus-visible,#touch-grain-space input:focus-visible,#touch-grain-space summary:focus-visible { outline:2px solid #f4ebdf;outline-offset:3px; }
+@media(pointer:coarse) { #touch-grain-space input[type='range'] { min-height:44px; } #touch-grain-space .loop { grid-template-columns:minmax(0,1fr) 44px; } }
+@media(max-width:600px) { #touch-grain-space .top { padding:16px 14px 12px; } #touch-grain-space .layers { grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 14px; } #touch-grain-space .space-toolbar { padding:12px 14px 0; } #touch-grain-space .source,#touch-grain-space .advanced,#touch-grain-space .recorder { margin-left:14px;margin-right:14px; } #touch-grain-space .space-readout { width:100%;margin-left:0; } #touch-grain-space .editor { grid-template-columns:1fr;gap:9px; } #touch-grain-space .footer { padding:12px 14px 16px; } #touch-grain-space .field-hint { font-size:11px; } }
+</style>
+<div id="touch-grain-space">
+  <div class="instrument" aria-label="loopな：指で光と音の軌跡を描き、離すとループする楽器">
+    <div class="top"><div class="identity"><span class="brand">loopな<span class="edition">離すとループ</span></span><label class="tempo"><span class="tempo-heading"><span>BPM</span><output class="bpm-output" for="loop-bpm">90</output><span class="tempo-bars">2小節</span></span><input id="loop-bpm" type="range" min="30" max="240" step="1" value="90" aria-label="テンポをBPMで変更"></label></div><button type="button" class="file-button">サンプルを開く</button><input class="file-input" type="file" accept="audio/*,.wav,.mp3,.aif,.aiff,.m4a,.flac" hidden></div>
+    <div class="source-presets" role="group" aria-label="音源プリセット"><span class="preset-heading">音源プリセット</span><button type="button" class="tool" data-source-preset="demo" aria-pressed="true">内蔵デモ</button><button type="button" class="tool" data-source-preset="sine" aria-pressed="false">サイン波</button></div>
+    <div class="field"><canvas class="scene" role="img" aria-label="1本指で光と音を描きます。離すとその動きがループします。2本指で回転、指を広げて拡大できます"></canvas><div class="empty-state"><button type="button" class="enable-audio">タップして音をはじめる</button><span class="draw-prompt" hidden>指で、光と音を描く</span></div><span class="field-hint">1本指で描く · 離すとループ · 2本指で回転 / 拡大</span></div>
+    <div class="space-toolbar"><button type="button" class="play" aria-pressed="false">再生</button><button type="button" class="tool shading" aria-pressed="true">光で表示</button><button type="button" class="tool erase">この層を消す</button><button type="button" class="tool undo" disabled>戻す</button><span class="space-readout" role="status" aria-live="polite">01に描く</span></div>
+    <div class="recorder" role="group" aria-label="演奏の録音"><div class="recording-controls"><button type="button" class="tool record" aria-pressed="false">音を録音</button><output class="record-time" aria-label="録音時間" aria-live="off" hidden>00:00</output><span class="record-status" role="status" aria-live="polite">全レイヤーと演奏を録音</span></div><div class="recordings" aria-label="保存できる録音" hidden></div></div>
+    <div class="layers" role="group" aria-label="描く音の層を選ぶ">
+      <div class="loop is-selected" style="--loop-color:#e6a36d"><button type="button" class="select-loop" data-select="0" aria-pressed="true"><span class="loop-line"><span class="dot"></span><span class="loop-name">01 描く</span></span><span class="loop-detail">空いています</span></button><button type="button" class="toggle-loop" data-toggle="0" aria-pressed="false" aria-label="ループ1を鳴らす" disabled>OFF</button><label class="loop-volume" for="loop-volume-1"><span class="loop-volume-head"><span>音量</span><output id="loop-volume-1-value" for="loop-volume-1">100%</output></span><input id="loop-volume-1" data-volume="0" type="range" min="0" max="100" step="1" value="100" aria-label="ループ1の音量"></label></div>
+      <div class="loop" style="--loop-color:#d5a3d6"><button type="button" class="select-loop" data-select="1" aria-pressed="false"><span class="loop-line"><span class="dot"></span><span class="loop-name">02 描く</span></span><span class="loop-detail">空いています</span></button><button type="button" class="toggle-loop" data-toggle="1" aria-pressed="false" aria-label="ループ2を鳴らす" disabled>OFF</button><label class="loop-volume" for="loop-volume-2"><span class="loop-volume-head"><span>音量</span><output id="loop-volume-2-value" for="loop-volume-2">100%</output></span><input id="loop-volume-2" data-volume="1" type="range" min="0" max="100" step="1" value="100" aria-label="ループ2の音量"></label></div>
+      <div class="loop" style="--loop-color:#8dcabd"><button type="button" class="select-loop" data-select="2" aria-pressed="false"><span class="loop-line"><span class="dot"></span><span class="loop-name">03 描く</span></span><span class="loop-detail">空いています</span></button><button type="button" class="toggle-loop" data-toggle="2" aria-pressed="false" aria-label="ループ3を鳴らす" disabled>OFF</button><label class="loop-volume" for="loop-volume-3"><span class="loop-volume-head"><span>音量</span><output id="loop-volume-3-value" for="loop-volume-3">100%</output></span><input id="loop-volume-3" data-volume="2" type="range" min="0" max="100" step="1" value="100" aria-label="ループ3の音量"></label></div>
+      <div class="loop" style="--loop-color:#dfc28e"><button type="button" class="select-loop" data-select="3" aria-pressed="false"><span class="loop-line"><span class="dot"></span><span class="loop-name">04 描く</span></span><span class="loop-detail">空いています</span></button><button type="button" class="toggle-loop" data-toggle="3" aria-pressed="false" aria-label="ループ4を鳴らす" disabled>OFF</button><label class="loop-volume" for="loop-volume-4"><span class="loop-volume-head"><span>音量</span><output id="loop-volume-4-value" for="loop-volume-4">100%</output></span><input id="loop-volume-4" data-volume="3" type="range" min="0" max="100" step="1" value="100" aria-label="ループ4の音量"></label></div>
+    </div>
+    <div class="source"><div class="source-meta"><span class="source-name"><strong>SOURCE</strong><span class="filename">内蔵デモ素材 · 8.00 s</span></span><div class="source-actions"><button type="button" class="tool sample-preview" aria-pressed="false">サンプルを試聴</button><span class="grain-count">停止中</span></div></div><canvas class="wave" role="img" aria-label="素材波形と、発音に同期する粒の読出し位置"></canvas><div class="ticks" aria-hidden="true"><span>0.0 s</span><span>2.0</span><span>4.0</span><span>6.0</span><span>8.0 s</span></div></div>
+    <details class="advanced"><summary>音・視点の調整</summary>
+      <div class="modes" role="group" aria-label="描く音の種類"><button type="button" class="mode" data-mode="flow" aria-pressed="false">長い音</button><button type="button" class="mode" data-mode="chop" aria-pressed="false">チョップ</button><button type="button" class="mode" data-mode="grain" aria-pressed="true">グラニュラー</button></div>
+      <div class="editor"><div class="editor-title">LOOP 01 / GRANULAR</div>
+        <label class="control"><span class="control-head"><span class="length-label">粒の長さ</span><output class="size-output" for="grain-size">80 ms</output></span><input id="grain-size" type="range" min="0" max="1000" value="560" aria-label="粒または音の長さ"></label>
+        <label class="control"><span class="control-head"><span>粒の密度</span><output class="density-output" for="grain-density">24 / s</output></span><input id="grain-density" type="range" min="4" max="48" step="1" value="24" aria-label="粒の基本密度"></label>
+        <label class="control"><span class="control-head"><span>散らばり</span><output class="scatter-output" for="grain-scatter">±480 ms</output></span><input id="grain-scatter" type="range" min="0" max="100" value="12" aria-label="読出し位置の散らばり"></label>
+        <label class="control"><span class="control-head"><span>音程</span><output class="pitch-output" for="grain-pitch">+0 st</output></span><input id="grain-pitch" type="range" min="-12" max="12" step="1" value="0" aria-label="ループ全体の音程"></label>
+        <label class="control"><span class="control-head"><span>素材の位置</span><output class="position-output" for="grain-position">4.00 s</output></span><input id="grain-position" type="range" min="0" max="1000" value="500" aria-label="サンプルを読む位置"></label>
+      </div>
+      <div class="camera" aria-label="視点をスライダーで調整"><label><span class="camera-head">回転<output class="yaw-output" for="space-yaw">32°</output></span><input id="space-yaw" type="range" min="-180" max="180" step="1" value="32" aria-label="空間を横に回転"></label><label><span class="camera-head">見下ろし<output class="elevation-output" for="space-elevation">28°</output></span><input id="space-elevation" type="range" min="-40" max="75" step="1" value="28" aria-label="空間を見る高さ"></label><label><span class="camera-head">拡大<output class="zoom-output" for="space-zoom">1.0×</output></span><input id="space-zoom" type="range" min="65" max="200" step="1" value="100" aria-label="空間を拡大"></label></div>
+    </details>
+    <div class="footer"><span class="status" role="status" aria-live="polite">面をなぞって始める</span><button type="button" class="demo">デモで試す</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById('touch-grain-space');
+  const app = root.querySelector('.instrument');
+  const wave = root.querySelector('.wave'), scene = root.querySelector('.scene');
+  const playButton = root.querySelector('.play'), status = root.querySelector('.status');
+  const fileInput = root.querySelector('.file-input');
+  const samplePreviewButton = root.querySelector('.sample-preview');
+  const presetButtons = [...root.querySelectorAll('[data-source-preset]')];
+  const samplePreview = {voice:null,starting:false,ticket:0};
+  const bpmInput = root.querySelector('#loop-bpm');
+  const volumeInputs = [...root.querySelectorAll('[data-volume]')];
+  const recordButton = root.querySelector('.record'), recordStatus = root.querySelector('.record-status');
+  const recordTime = root.querySelector('.record-time'), recordings = root.querySelector('.recordings');
+  const capture = {phase:'idle',ticket:0,take:null,timer:null,notice:'',error:false,takes:[]};
+  const positionInput = root.querySelector('#grain-position'), sizeInput = root.querySelector('#grain-size');
+  const densityInput = root.querySelector('#grain-density'), scatterInput = root.querySelector('#grain-scatter'), pitchInput = root.querySelector('#grain-pitch');
+  const colors = ['#e6a36d','#d5a3d6','#8dcabd','#dfc28e'];
+  const colorScheme = ['#E69F66','#DF843A','#D8690F','#B1560D','#8A430A'];
+  const DEFAULT_BPM = 90, BEATS_PER_LOOP = 8, BASE_PERIOD = BEATS_PER_LOOP * 60 / DEFAULT_BPM;
+  let bpm = DEFAULT_BPM, period = BASE_PERIOD;
+  const tempoMap = [];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+  const modes = {
+    flow:{label:'LONG',min:200,max:4000,dmin:.5,dmax:4,step:.5,ms:1600,density:1.5,scatter:.012},
+    chop:{label:'CHOP',min:20,max:500,dmin:1.5,dmax:12,step:.5,ms:125,density:6,scatter:.025},
+    grain:{label:'GRANULAR',min:10,max:400,dmin:4,dmax:48,step:1,ms:80,density:24,scatter:.12}
+  };
+  const state = { selected:0,playing:false,starting:false,audioReady:false,origin:0,raf:0,timer:null,lastLabel:0,pointer:null,wavePointer:null,loading:0,busy:false,transportTicket:0,glow:22,shaded:true,stroke:null,undo:null };
+  const camera = { yaw:32*Math.PI/180,elevation:28*Math.PI/180,zoom:1 };
+  const cameraInputs = { yaw:root.querySelector('#space-yaw'),elevation:root.querySelector('#space-elevation'),zoom:root.querySelector('#space-zoom') };
+  const scenePointers = new Map();
+  let sceneDrag = null, startPromise = null;
+  const GESTURE_JOIN_MS = 45;
+  const centers = [[-.78,0,-.24],[.64,0,-.6],[.52,0,.64],[-.64,0,.8]];
+  let context = null, master = null, compressor = null, buffer = null, demoBuffer = null;
+  let sourcePreset = 'demo', sinePCM = null, sineBuffer = null;
+  let layerGains = [];
+  let grains = [], active = new Set(), sourceName = '内蔵デモ音', grainId = 0;
+  const MAX_PARTICLE_COUNT = 150, MAX_TRAIL_COUNT = 10, TRAIL_STEP = .012;
+  const TRAIL_LIFETIME = MAX_TRAIL_COUNT * TRAIL_STEP;
+  const nextAt = [0,0,0,0];
+  let duration = 8, peaks = [];
+  const envelope = Float32Array.from({length:64},(_,i)=>Math.pow(Math.sin(Math.PI*i/63),2));
+  const loops = Array.from({length:4},()=>({mode:'grain',ms:80,density:24,scatter:.12,pitch:0,position:.5,volume:1,enabled:false,created:false,motion:null,route:null}));
+  function renderLoopVolumes() {
+    volumeInputs.forEach(input=>{
+      const index=Number(input.dataset.volume),percent=Math.round(loops[index].volume*100);
+      input.value=String(percent);input.setAttribute('aria-valuetext',percent+'パーセント');
+      root.querySelector('#loop-volume-'+(index+1)+'-value').value=percent+'%';
+    });
+  }
+  function syncLoopVolume(index) {
+    if(context&&layerGains[index])layerGains[index].gain.setTargetAtTime(loops[index].volume,context.currentTime,.01);
+  }
+  function setLoopVolume(index,value) {
+    if(!Number.isInteger(index)||!loops[index]||!Number.isFinite(value))return false;
+    loops[index].volume=clamp(value,0,1);
+    if(state.stroke?.index===index)state.stroke.backup.volume=loops[index].volume;
+    syncLoopVolume(index);renderLoopVolumes();return true;
+  }
+  volumeInputs.forEach(input=>{
+    input.addEventListener('input',()=>setLoopVolume(Number(input.dataset.volume),Number(input.value)/100));
+    input.addEventListener('change',persist);
+  });
+  function seedMotion(index) {
+    const center=loops[index].position;
+    return {startPhase:0,timeBase:period,points:Array.from({length:64},(_,i)=>{
+      const a=i/63*Math.PI*2;
+      return {t:i/63*period,x:clamp(center+.12*Math.sin(a+index*.8),.03,.97),y:.5+.13*Math.sin(a*(index===1?2:1)+index)};
+    })};
+  }
+  const selected = () => loops[state.selected];
+  const formatMs = value => value >= 1000 ? (value/1000).toFixed(2)+' s' : Math.round(value)+' ms';
+  function tempoSegment(time) {
+    for(let i=tempoMap.length-1;i>=0;i--)if(time>=tempoMap[i].at)return tempoMap[i];
+    return tempoMap[0]||{at:state.origin,beat:0,bpm};
+  }
+  function beatAt(time) {const s=tempoSegment(time);return s.beat+(time-s.at)*s.bpm/60;}
+  function phaseAt(time) {const beat=beatAt(time);return ((beat%BEATS_PER_LOOP)+BEATS_PER_LOOP)%BEATS_PER_LOOP/BEATS_PER_LOOP;}
+  function timeAtBeat(beat) {
+    let s=tempoMap[0]||{at:state.origin,beat:0,bpm};
+    for(let i=tempoMap.length-1;i>=0;i--)if(beat>=tempoMap[i].beat){s=tempoMap[i];break;}
+    return s.at+(beat-s.beat)*60/s.bpm;
+  }
+  function timeForPhase(phase) {
+    const now=context?context.currentTime:state.origin,beat=beatAt(now);
+    let target=Math.floor(beat/BEATS_PER_LOOP)*BEATS_PER_LOOP+phase*BEATS_PER_LOOP;
+    if(target<beat-.000001)target+=BEATS_PER_LOOP;
+    return timeAtBeat(target);
+  }
+  function setBpm(value) {
+    if(state.stroke){render();return false;}
+    if(!Number.isFinite(Number(value)))return false;
+    const next=clamp(Math.round(Number(value)),30,240);if(next===bpm)return true;
+    const now=context?context.currentTime:state.origin,beat=beatAt(now),oldBpm=bpm;
+    const pending=nextAt.map((time,index)=>Math.min(time,...grains.filter(g=>g.index===index&&g.at>=now+.002&&g.hardEnd===undefined).map(g=>g.at)));
+    bpm=next;period=BEATS_PER_LOOP*60/bpm;
+    if(state.playing){
+      if(tempoMap.length&&Math.abs(tempoMap.at(-1).at-now)<.000001)tempoMap.pop();
+      tempoMap.push({at:now,beat,bpm});
+      for(const voice of active)if(voice.grain.at>=now+.002){voice.grain.hardEnd=now;try{voice.source.stop(now);}catch{}}
+      loops.forEach((_,i)=>{nextAt[i]=now+Math.max(.003,(pending[i]-now)*oldBpm/bpm);});
+      const cutoff=audibleTime()-TRAIL_LIFETIME-.05;let keep=0;
+      while(keep+1<tempoMap.length&&tempoMap[keep+1].at<=cutoff)keep++;
+      if(keep)tempoMap.splice(0,keep);
+      scheduler();
+    }else{tempoMap.length=0;state.origin=0;}
+    render();return true;
+  }
+  function message(text,error=false) { status.textContent=text;status.classList.toggle('error',error);status.setAttribute('role',error?'alert':'status'); }
+  function recordingClock(seconds) {
+    const whole=Math.max(0,Math.floor(seconds));
+    return String(Math.floor(whole/60)).padStart(2,'0')+':'+String(whole%60).padStart(2,'0');
+  }
+  function renderRecording() {
+    const phase=capture.phase,supported=typeof window.MediaRecorder==='function';
+    recordButton.textContent=phase==='starting'?'録音をキャンセル':phase==='recording'?'録音を停止':phase==='stopping'?'録音を仕上げ中…':'音を録音';
+    recordButton.disabled=!supported||phase==='stopping'||(phase==='idle'&&state.busy);
+    recordButton.setAttribute('aria-pressed',String(phase==='recording'||phase==='stopping'));
+    recordTime.hidden=phase!=='recording'&&phase!=='stopping';
+    const take=capture.take;
+    recordTime.value=recordingClock(take?Math.max(0,(take.endedAt??context.currentTime)-take.startedAt):0);
+    const label=!supported?'この表示では録音に対応していません':phase==='starting'?'音声を準備中':phase==='recording'?'全レイヤーと演奏を録音中':phase==='stopping'?'保存する音声を準備中':capture.notice||'全レイヤーと演奏を録音';
+    if(recordStatus.textContent!==label)recordStatus.textContent=label;
+    recordStatus.classList.toggle('error',capture.error);
+    recordStatus.setAttribute('role',capture.error?'alert':'status');
+  }
+  function makeRecorder(stream) {
+    const Recorder=window.MediaRecorder;
+    const formats=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/ogg'];
+    for(const mimeType of formats){
+      try{if(Recorder.isTypeSupported?.(mimeType))return new Recorder(stream,{mimeType,audioBitsPerSecond:192000});}catch{}
+    }
+    return new Recorder(stream);
+  }
+  function releaseCapture(take) {
+    clearTimeout(take.stopTimer);
+    take.recorder.ondataavailable=null;take.recorder.onstop=null;take.recorder.onerror=null;
+    try{if(take.recorder.state!=='inactive')take.recorder.stop();}catch{}
+    // The recorder branch never feeds the speakers a second time.
+    try{compressor.disconnect(take.destination);}catch{}
+    take.destination.stream.getTracks().forEach(track=>track.stop());
+    take.chunks=[];
+  }
+  function appendRecording(blob,seconds,partial) {
+    const number=String(capture.takes.length+1).padStart(2,'0');
+    const extension=/mp4/i.test(blob.type)?'m4a':/webm/i.test(blob.type)?'webm':/ogg/i.test(blob.type)?'ogg':'bin';
+    const date=new Date(),pad=n=>String(n).padStart(2,'0');
+    const stamp=date.getFullYear()+pad(date.getMonth()+1)+pad(date.getDate())+'-'+pad(date.getHours())+pad(date.getMinutes())+pad(date.getSeconds());
+    const name='loopna-'+stamp+'-'+number+'.'+extension,url=window.URL.createObjectURL(blob);
+    let file=null;
+    try{if(window.File)file=new window.File([blob],name,{type:blob.type});}catch{}
+    const player=document.createElement('audio');player.className='recording-audio';player.controls=true;player.preload='metadata';player.src=url;player.setAttribute('aria-label','録音'+number+'を聴く');
+    const result={blob,file,url,name,seconds,player};capture.takes.push(result);
+    player.addEventListener('play',()=>{
+      capture.takes.forEach(t=>{if(t!==result)t.player.pause();});
+      if(state.playing||state.starting||samplePreview.voice||samplePreview.starting)stop('録音を再生中');
+      stopRecording('',60);
+    });
+    const row=document.createElement('div');row.className='recording-take';
+    const label=document.createElement('span');label.className='recording-name';
+    label.textContent='録音 '+number+' · '+recordingClock(seconds)+' · '+extension.toUpperCase()+(partial?' · 途中まで':'');
+    const save=document.createElement('a');save.className='recording-save';save.textContent='保存';save.href=url;save.download=name;save.setAttribute('aria-label','録音'+number+'を保存');
+    row.append(label,save);
+    const nav=window.navigator;
+    let canShare=false;
+    try{canShare=!!(file&&nav?.share&&nav?.canShare?.({files:[file]}));}catch{}
+    if(canShare){
+      const share=document.createElement('button');share.type='button';share.className='tool recording-share';share.textContent='共有・ファイルに保存';share.setAttribute('aria-label','録音'+number+'を共有・ファイルに保存');
+      share.addEventListener('click',async()=>{
+        share.disabled=true;
+        try{await nav.share({files:[file],title:'loopな · 録音 '+number});}
+        catch(error){if(error.name!=='AbortError'){capture.notice='共有を開けませんでした。「保存」を試してください';capture.error=true;renderRecording();}}
+        finally{share.disabled=false;}
+      });
+      row.append(share);
+    }
+    row.append(player);recordings.prepend(row);recordings.hidden=false;
+  }
+  function finishRecording(take) {
+    if(capture.take!==take)return;
+    clearInterval(capture.timer);capture.timer=null;
+    const seconds=Math.max(0,(take.endedAt??context.currentTime)-take.startedAt);
+    try{
+      const type=take.chunks.find(chunk=>chunk.type)?.type||take.recorder.mimeType||'application/octet-stream';
+      const blob=new Blob(take.chunks,{type});
+      if(!blob.size)throw new Error('録音データがありません。もう一度録音してください');
+      appendRecording(blob,seconds,take.failed);
+      capture.notice=(take.notice||'録音できました')+' · 画面を閉じる前に保存';capture.error=false;
+    }catch(error){capture.notice=error.message||'録音を保存できませんでした';capture.error=true;}
+    finally{releaseCapture(take);capture.take=null;capture.phase='idle';renderRecording();}
+  }
+  function stopRecording(notice='',tailMs=0) {
+    if(capture.phase==='idle')return;
+    if(capture.phase==='starting'){
+      ++capture.ticket;capture.phase='idle';capture.notice=notice||'録音をキャンセルしました';capture.error=false;renderRecording();return;
+    }
+    const take=capture.take;if(!take)return;
+    if(capture.phase==='stopping'&&(!take.stopTimer||tailMs>0))return;
+    clearTimeout(take.stopTimer);take.stopTimer=null;
+    if(notice)take.notice=notice;
+    capture.phase='stopping';clearInterval(capture.timer);capture.timer=null;
+    const end=()=>{
+      take.stopTimer=null;take.endedAt=context.currentTime;
+      try{if(take.recorder.state!=='inactive')take.recorder.stop();}
+      catch{take.failed=true;finishRecording(take);}
+    };
+    if(tailMs>0&&context.state==='running')take.stopTimer=setTimeout(end,tailMs);else end();
+    renderRecording();
+  }
+  async function startRecording() {
+    if(capture.phase!=='idle'||state.busy||typeof window.MediaRecorder!=='function')return;
+    const ticket=++capture.ticket;capture.phase='starting';capture.notice='';capture.error=false;renderRecording();
+    let take=null,destination=null;
+    try{
+      capture.takes.forEach(t=>t.player.pause());
+      createAudio();await context.resume();
+      if(ticket!==capture.ticket)return;
+      if(context.state!=='running'||document.hidden||!root.isConnected)throw new Error('もう一度「音を録音」をタップしてください');
+      state.audioReady=true;
+      if(typeof context.createMediaStreamDestination!=='function')throw new Error('この表示では音の録音に対応していません');
+      destination=context.createMediaStreamDestination();
+      const recorder=makeRecorder(destination.stream);
+      take={recorder,destination,chunks:[],bytes:0,startedAt:context.currentTime,endedAt:null,failed:false,notice:'',stopTimer:null};
+      capture.take=take;
+      recorder.ondataavailable=event=>{
+        if(capture.take!==take||!event.data?.size)return;
+        take.chunks.push(event.data);take.bytes+=event.data.size;
+        if(take.bytes>=64*1024*1024)stopRecording('容量の上限で録音を停止しました');
+      };
+      recorder.onstop=()=>finishRecording(take);
+      recorder.onerror=()=>{take.failed=true;stopRecording('録音が中断されました');};
+      compressor.connect(destination);
+      recorder.start(1000);capture.phase='recording';
+      capture.timer=setInterval(renderRecording,250);render();
+      // Start capture first so the first scheduled note is included.
+      if(!state.playing&&loops.some(loop=>loop.created&&loop.enabled)){
+        const ready=await start();
+        if(capture.take===take&&!ready)stopRecording('音声を開始できなかったため録音を停止しました');
+      }
+    }catch(error){
+      if(take)releaseCapture(take);
+      else if(destination)destination.stream.getTracks().forEach(track=>track.stop());
+      if(ticket!==capture.ticket)return;
+      clearInterval(capture.timer);capture.timer=null;capture.take=null;capture.phase='idle';
+      capture.notice=error.message||'録音を開始できませんでした';capture.error=true;renderRecording();
+    }
+  }
+  recordButton.addEventListener('click',()=>{if(capture.phase==='idle')void startRecording();else stopRecording();});
+  function synthesizeDemo() {
+    const rate=22050, count=rate*8, left=new Float32Array(count), right=new Float32Array(count);
+    let noise=0,random=1234567,peak=0;
+    for(let i=0;i<count;i++) {
+      const t=i/rate,f=[110,164.8138,146.8324,220][Math.min(3,Math.floor(t/2))];
+      random=(1664525*random+1013904223)>>>0;
+      noise=.96*noise+.04*(random/4294967296*2-1);
+      const pluck=Math.exp(-(t%.5)*12),breath=.45+.4*Math.sin(t*.9);
+      const edge=Math.min(1,t/.03,(8-t)/.04);
+      const value=(.2*Math.sin(2*Math.PI*f*t+.5*Math.sin(t*2))+.08*Math.sin(2*Math.PI*f*2.01*t)+.17*pluck*Math.sin(2*Math.PI*f*3*t)+.4*noise*breath)*edge;
+      left[i]=value;right[i]=value*.94+.035*Math.sin(2*Math.PI*(f*1.004)*t)*edge;
+      peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));
+    }
+    const scale=.8/peak;
+    for(let i=0;i<count;i++){left[i]*=scale;right[i]*=scale;}
+    return {rate,left,right};
+  }
+  const demo = synthesizeDemo();
+  function synthesizeSine() {
+    const rate=22050,count=rate*8,left=new Float32Array(count),right=new Float32Array(count);
+    const dryLeft=new Float32Array(count),dryRight=new Float32Array(count);
+    // Original phrase; sine carriers with a brief bright attack and a round body.
+    const notes=[0,12,7,16,19,7,14,12],rootHz=164.813778;
+    const size=Math.round(2.3*rate),envelopes=new Float32Array(size),fm=new Float32Array(size),upper=new Float32Array(size),phases=new Float64Array(size);
+    let phase=0;
+    for(let i=0;i<size;i++){
+      const t=i/rate,settle=3.5*Math.exp(-t/.025),drift=.65*Math.sin(t*2.1);
+      phase+=2*Math.PI*rootHz*Math.pow(2,(settle+drift)/1200)/rate;phases[i]=phase;
+      const fade=Math.min(1,(size-1-i)/(rate*.06));
+      envelopes[i]=(1-Math.exp(-t/.006))*(.72*Math.exp(-t/.20)+.28*Math.exp(-t/.95))*fade;
+      fm[i]=1.35*Math.exp(-t/.09)+.065*Math.exp(-t/.65);upper[i]=.07*Math.exp(-t/.16);
+    }
+    const templates=new Map(),detuneLeft=Math.pow(2,-1.4/1200),detuneRight=Math.pow(2,1.4/1200);
+    for(const semitones of new Set(notes)){
+      const l=new Float32Array(size),r=new Float32Array(size),ratio=Math.pow(2,semitones/12);
+      for(let i=0;i<size;i++){
+        const p=phases[i]*ratio,twice=Math.sin(p*2);
+        const body=.93*Math.sin(p+fm[i]*twice)+upper[i]*twice;
+        l[i]=envelopes[i]*(.86*body+.14*Math.sin(p*detuneLeft));
+        r[i]=envelopes[i]*(.86*body+.14*Math.sin(p*detuneRight));
+      }
+      templates.set(semitones,{left:l,right:r});
+    }
+    for(let note=0;note<32;note++){
+      const at=Math.round(note*.25*rate),tone=templates.get(notes[note%notes.length]);
+      const pan=Math.sin(note*1.7)*.22,lg=Math.sqrt((1-pan)/2),rg=Math.sqrt((1+pan)/2);
+      const velocity=.86+.14*Math.sin(note*2.3+.4);
+      const length=Math.min(count-at,size);
+      for(let i=0;i<length;i++){
+        dryLeft[at+i]+=tone.left[i]*velocity*lg;
+        dryRight[at+i]+=tone.right[i]*velocity*rg;
+      }
+    }
+    // Baked stereo echoes keep preview, grains and recording on the same buffer.
+    const tapsLeft=[[.31,.16],[.63,.09],[1.01,.045],[.053,.025],[.127,.018]].map(([seconds,gain])=>[Math.round(seconds*rate),gain]);
+    const tapsRight=[[.37,.16],[.69,.09],[1.07,.045],[.071,.025],[.151,.018]].map(([seconds,gain])=>[Math.round(seconds*rate),gain]);
+    let peak=0;
+    for(let i=0;i<count;i++){
+      let l=dryLeft[i],r=dryRight[i];
+      for(const [delay,gain]of tapsLeft){const j=i-delay;if(j>=0)l+=dryRight[j]*gain;}
+      for(const [delay,gain]of tapsRight){const j=i-delay;if(j>=0)r+=dryLeft[j]*gain;}
+      const edge=Math.min(1,i/(rate*.008),(count-1-i)/(rate*.025));
+      left[i]=l*edge;right[i]=r*edge;peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));
+    }
+    const scale=peak>0?.64/peak:1;
+    for(let i=0;i<count;i++){left[i]*=scale;right[i]*=scale;}
+    return {rate,left,right};
+  }
+  function makePresetBuffer(pcm) {
+    const result=context.createBuffer(2,pcm.left.length,pcm.rate);
+    result.copyToChannel(pcm.left,0);result.copyToChannel(pcm.right,1);return result;
+  }
+  function applySourcePreset(id) {
+    const pcm=id==='sine'?(sinePCM ||= synthesizeSine()):demo;
+    sourcePreset=id;sourceName=id==='sine'?'サイン波 · まるいアルペジオ':'内蔵デモ音';
+    duration=pcm.left.length/pcm.rate;peaks=computePeaks(pcm.left);
+    if(context)buffer=id==='sine'?(sineBuffer ||= makePresetBuffer(pcm)):demoBuffer;
+  }
+  function selectSourcePreset(id) {
+    if(!['demo','sine'].includes(id)||state.stroke)return false;
+    ++state.loading;state.busy=false;stop();fileInput.value='';playButton.disabled=state.starting;
+    applySourcePreset(id);render();persist();
+    window.loopnaPlatform?.clearSample().catch(()=>message('音源の切り替えを端末に保存できませんでした',true));
+    message(sourceName+'を選びました · 「サンプルを試聴」で音を確認できます');
+    return true;
+  }
+  presetButtons.forEach(button=>button.addEventListener('click',()=>selectSourcePreset(button.dataset.sourcePreset)));
+  function computePeaks(data) {
+    const count=Math.min(1400,data.length),result=[];
+    for(let i=0;i<count;i++) {
+      const start=Math.floor(i*data.length/count),end=Math.max(start+1,Math.floor((i+1)*data.length/count));
+      const stride=Math.max(1,Math.floor((end-start)/96));
+      let low=0,high=0;
+      for(let j=start;j<end;j+=stride){low=Math.min(low,data[j]);high=Math.max(high,data[j]);}
+      result.push([low,high]);
+    }
+    return result;
+  }
+  peaks=computePeaks(demo.left);
+  function persist() {
+    if(!window.openai?.setWidgetState)return;
+    const round=v=>+v.toFixed(3);
+    const copy=loops.map(l=>({...l,motion:l.route?null:l.motion?{startPhase:l.motion.startPhase,timeBase:l.motion.timeBase||BASE_PERIOD,points:l.motion.points.filter((_,i)=>i%Math.max(1,Math.ceil(l.motion.points.length/48))===0).map(p=>({t:round(p.t),x:round(p.x),y:round(p.y)}))}:null,route:l.route?{...l.route,timeBase:l.route.timeBase||BASE_PERIOD,points:compactPoints(l.route.points,40).map(p=>[p.t,p.x,p.y,p.z,p.a,p.b,p.v].map(round))}:null}));
+    window.openai.setWidgetState({modelContent:{appName:'loopな',concept:'1本指で光と音を描き、離すと3Dの軌跡がループする楽器',bpm,selectedLoop:state.selected+1,loops:loops.map(l=>({mode:l.mode,grainMs:l.ms,density:l.density,volumePercent:Math.round(l.volume*100),enabled:l.enabled,drawn:!!l.route}))},privateContent:{version:6,sourcePreset,bpm,selected:state.selected,loops:copy,camera:{...camera},shaded:state.shaded}}).catch(()=>{});
+  }
+  function restore(snapshot) {
+    const p=snapshot?.privateContent;
+    if(![1,2,3,4,5,6].includes(p?.version)||!Array.isArray(p.loops)||p.loops.length!==4||state.pointer!==null||state.stroke)return;
+    if(p.version>=6&&['demo','sine'].includes(p.sourcePreset))applySourcePreset(p.sourcePreset);
+    p.loops.forEach((value,i)=>{
+      if(!value||!modes[value.mode])return;
+      const limits=modes[value.mode],l=loops[i];
+      l.mode=value.mode;
+      l.volume=p.version>=5&&Number.isFinite(value.volume)?clamp(value.volume,0,1):1;
+      for(const [key,a,b] of [['ms',limits.min,limits.max],['density',limits.dmin,limits.dmax],['scatter',0,1],['pitch',-12,12],['position',0,1]])if(Number.isFinite(value[key]))l[key]=clamp(value[key],a,b);
+      l.enabled=!!value.enabled;l.created=!!value.created;
+      l.route=null;
+      if(value.route&&Array.isArray(value.route.points)){
+        const r=value.route,timeBase=Number.isFinite(r.timeBase)?clamp(r.timeBase,2,16):BASE_PERIOD;
+        const points=r.points.slice(0,96).filter(p=>Array.isArray(p)&&p.length===7&&p.every(Number.isFinite)).map(p=>({t:clamp(p[0],0,timeBase),x:clamp(p[1],-8,8),y:clamp(p[2],-8,8),z:clamp(p[3],-8,8),a:clamp(p[4],.01,.99),b:clamp(p[5],.03,.97),v:clamp(p[6],.4,2)})).sort((a,b)=>a.t-b.t);
+        if(points.length&&Number.isFinite(r.startPhase)&&Number.isFinite(r.duration)&&Number.isFinite(r.basePitch))l.route={startPhase:clamp(r.startPhase,0,1),duration:clamp(r.duration,.045,timeBase),basePitch:clamp(r.basePitch,-12,12),timeBase,points};
+      }
+      if(value.motion&&Array.isArray(value.motion.points)){
+        const timeBase=Number.isFinite(value.motion.timeBase)?clamp(value.motion.timeBase,2,16):BASE_PERIOD;
+        const points=value.motion.points.slice(0,128).filter(p=>p&&[p.t,p.x,p.y].every(Number.isFinite)).map(p=>({t:clamp(p.t,0,timeBase),x:clamp(p.x,0,1),y:clamp(p.y,0,1)})).sort((a,b)=>a.t-b.t);
+        if(points.length)l.motion={startPhase:Number.isFinite(value.motion.startPhase)?clamp(value.motion.startPhase,0,1):0,timeBase,points};
+      }
+    });
+    loops.forEach((_,i)=>syncLoopVolume(i));
+    if(Number.isInteger(p.selected)&&p.selected>=0&&p.selected<4)state.selected=p.selected;
+    if(p.version>=2){
+      if(typeof p.shaded==='boolean')state.shaded=p.shaded;
+      if(p.camera){for(const [key,a,b] of [['yaw',-Math.PI,Math.PI],['elevation',-40*Math.PI/180,75*Math.PI/180],['zoom',.65,2]])if(Number.isFinite(p.camera[key]))camera[key]=clamp(p.camera[key],a,b);}
+    }
+    if(p.version>=4&&Number.isFinite(p.bpm))setBpm(p.bpm);
+    render();
+  }
+  function sampleMotion(loop,time,index) {
+    return sampleMotionPhase(loop,phaseAt(time),index);
+  }
+  function sampleMotionPhase(loop,phase,index) {
+    if(state.stroke?.active&&state.stroke.index===index){
+      const stroke=state.stroke,p=stroke.points.at(-1),age=Math.max(0,(performance.now()-stroke.wall)/1000-p.t);
+      return {x:p.a,y:p.b,v:.45+(p.v-.45)*Math.exp(-age/.12)};
+    }
+    if(loop.route){const p=sampleRoute(loop.route,routeElapsedPhase(loop.route,phase));return {x:p.a,y:p.b,v:p.v};}
+    const motion=loop.motion;
+    if(!motion?.points.length)return{x:loop.position,y:.5};
+    const timeBase=motion.timeBase||BASE_PERIOD,elapsed=((phase-motion.startPhase+1)%1)*timeBase,points=motion.points;
+    if(elapsed<=points[0].t)return points[0];
+    for(let i=1;i<points.length;i++)if(elapsed<=points[i].t){const a=points[i-1],b=points[i],f=clamp((elapsed-a.t)/Math.max(.0001,b.t-a.t),0,1);return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}
+    const last=points[points.length-1],first=points[0],f=clamp((elapsed-last.t)/Math.max(.0001,timeBase+first.t-last.t),0,1);
+    return {x:last.x+(first.x-last.x)*f,y:last.y+(first.y-last.y)*f};
+  }
+  function compactPoints(points,limit) {
+    if(points.length<=limit)return points.map(p=>({...p}));
+    return Array.from({length:limit},(_,i)=>({...points[Math.round(i*(points.length-1)/(limit-1))]}));
+  }
+  function routeElapsedPhase(route,phase) {return ((phase-route.startPhase+1)%1)*(route.timeBase||BASE_PERIOD);}
+  function routeElapsed(route,time) {return routeElapsedPhase(route,phaseAt(time));}
+  function sampleRoute(route,elapsed) {
+    const points=route.points;if(elapsed<=points[0].t)return points[0];
+    for(let i=1;i<points.length;i++)if(elapsed<=points[i].t){
+      const a=points[i-1],b=points[i],f=clamp((elapsed-a.t)/Math.max(.0001,b.t-a.t),0,1),p={t:elapsed};
+      for(const key of ['x','y','z','a','b','v'])p[key]=a[key]+(b[key]-a[key])*f;return p;
+    }
+    return points.at(-1);
+  }
+  function nextPlayableTime(loop,index,time) {
+    if(state.stroke?.active&&state.stroke.index===index)return time;
+    if(!loop.route||loop.route.duration>=(loop.route.timeBase||BASE_PERIOD)-.001)return time;
+    const elapsed=routeElapsed(loop.route,time);
+    if(elapsed<loop.route.duration-1e-7)return time;
+    return timeAtBeat(beatAt(time)+(1-elapsed/(loop.route.timeBase||BASE_PERIOD))*BEATS_PER_LOOP)+.00001;
+  }
+  function densityAt(loop,index,time) {
+    const m=modes[loop.mode],factor=sampleMotion(loop,time,index).v??1;
+    return clamp(loop.density*factor,m.dmin,m.dmax)*tempoSegment(time).bpm/DEFAULT_BPM;
+  }
+  function emitterAt(loop,index,time,point) {
+    const stroke=state.stroke?.active&&state.stroke.index===index?state.stroke:null;
+    if(stroke)return {...stroke.points.at(-1)};
+    return worldPoint(index,phaseAt(time),point);
+  }
+  function particleVelocity(loop,index,time,emitter) {
+    const stroke=state.stroke?.active&&state.stroke.index===index?state.stroke:null;
+    let prior,dt;
+    if(stroke){const p=stroke.points.at(-2);if(!p)return {x:0,y:0,z:0};prior=p;dt=Math.max(.008,stroke.points.at(-1).t-p.t);}
+    else{dt=.018;prior=worldPoint(index,phaseAt(time-dt));}
+    const v={x:(emitter.x-prior.x)/dt,y:(emitter.y-prior.y)/dt,z:(emitter.z-prior.z)/dt};
+    const idle=stroke?Math.max(0,(performance.now()-stroke.wall)/1000-stroke.points.at(-1).t):0;
+    const scale=.55*Math.min(1,3/Math.max(.001,Math.hypot(v.x,v.y,v.z)))*Math.exp(-idle/.12);
+    return {x:v.x*scale,y:v.y*scale,z:v.z*scale};
+  }
+  function grainSpec(loop,index,time,random=Math.random) {
+    const point=sampleMotion(loop,time,index),pitch=loop.pitch+(.5-point.y)*24;
+    const rate=Math.pow(2,pitch/12),sr=buffer?.sampleRate||demo.rate;
+    const seconds=Math.min(loop.ms/1000,Math.max(0,duration/rate-2/sr));
+    const maximum=Math.max(0,duration-seconds*rate-1/sr);
+    const offset=clamp(point.x*maximum+(random()*2-1)*loop.scatter*duration*.5,0,maximum);
+    const emitter=emitterAt(loop,index,time,{x:offset/duration,y:.5-(pitch-loop.pitch)/24});
+    return {index,at:time,end:time+seconds,offset,seconds,rate,pitch,emitter,velocity:particleVelocity(loop,index,time,emitter),density:densityAt(loop,index,time)};
+  }
+  function createAudio() {
+    if(context)return;
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)throw new Error('この表示では音声を開始できません');
+    try{if(window.navigator?.audioSession)window.navigator.audioSession.type='playback';}catch{}
+    context=new Audio({latencyHint:'interactive'});
+    master=context.createGain();master.gain.value=0;
+    layerGains=loops.map(loop=>{const gain=context.createGain();gain.gain.value=loop.volume;gain.connect(master);return gain;});
+    compressor=context.createDynamicsCompressor();compressor.threshold.value=-12;compressor.knee.value=12;compressor.ratio.value=8;compressor.attack.value=.005;compressor.release.value=.15;
+    master.connect(compressor);compressor.connect(context.destination);
+    demoBuffer=makePresetBuffer(demo);
+    buffer=sourcePreset==='sine'?(sineBuffer ||= makePresetBuffer(sinePCM ||= synthesizeSine())):demoBuffer;
+    context.addEventListener('statechange',()=>{if(context.state!=='running'){if(state.playing||samplePreview.voice||samplePreview.starting)stop('音声が中断されました · 再生で再開');stopRecording('音声の中断で録音を停止しました');}});
+  }
+  function renderSamplePreview() {
+    samplePreviewButton.textContent=samplePreview.starting?'試聴をキャンセル':samplePreview.voice?'試聴を停止':'サンプルを試聴';
+    samplePreviewButton.disabled=state.busy||!!state.stroke||state.starting;
+    samplePreviewButton.setAttribute('aria-pressed',String(!!samplePreview.voice));
+    playButton.textContent=state.playing?'停止':samplePreview.starting?'試聴をキャンセル':samplePreview.voice?'試聴を停止':loops.some(l=>l.created&&l.enabled)?'再生':'サンプルを再生';
+    playButton.setAttribute('aria-pressed',String(state.playing||!!samplePreview.voice));
+  }
+  function stopSamplePreview() {
+    ++samplePreview.ticket;samplePreview.starting=false;
+    const voice=samplePreview.voice;samplePreview.voice=null;
+    if(voice){
+      cancelAnimationFrame(voice.raf);
+      const now=context.currentTime;voice.gain.gain.cancelScheduledValues(now);voice.gain.gain.setTargetAtTime(0,now,.005);
+      try{voice.source.stop(now+.03);}catch{}
+    }
+    renderSamplePreview();
+  }
+  function samplePreviewFrame() {
+    const voice=samplePreview.voice;if(!voice)return;
+    if(document.hidden||!root.isConnected||context.state!=='running'){stop('試聴を停止しました');return;}
+    drawWave(audibleTime());voice.raf=requestAnimationFrame(samplePreviewFrame);
+  }
+  async function startSamplePreview() {
+    if(state.busy||state.stroke)return false;
+    stop('サンプルを準備中…');
+    const ticket=++samplePreview.ticket;samplePreview.starting=true;renderSamplePreview();
+    try{
+      capture.takes.forEach(t=>t.player.pause());
+      createAudio();await context.resume();
+      if(ticket!==samplePreview.ticket)return false;
+      if(context.state!=='running'||document.hidden||!root.isConnected)throw new Error('「サンプルを試聴」をもう一度タップしてください');
+      state.audioReady=true;
+      const source=context.createBufferSource(),gain=context.createGain(),at=context.currentTime+.01;
+      source.buffer=buffer;gain.gain.value=.5;source.connect(gain);gain.connect(compressor);
+      const voice={source,gain,at,duration:buffer.duration,raf:0};samplePreview.voice=voice;
+      source.onended=()=>{
+        source.disconnect();gain.disconnect();cancelAnimationFrame(voice.raf);
+        if(samplePreview.voice===voice){samplePreview.voice=null;renderSamplePreview();drawAll();message('試聴が終わりました · 指で音を描いて重ねられます');}
+      };
+      source.start(at,0);source.stop(at+buffer.duration);
+      render();message(sourceName+' · サンプルを試聴中');voice.raf=requestAnimationFrame(samplePreviewFrame);return true;
+    }catch(error){
+      if(ticket===samplePreview.ticket){stopSamplePreview();message(error.message||'サンプルを再生できませんでした',true);}
+      return false;
+    }finally{if(ticket===samplePreview.ticket){samplePreview.starting=false;renderSamplePreview();}}
+  }
+  samplePreviewButton.addEventListener('click',()=>{if(samplePreview.voice||samplePreview.starting){stopSamplePreview();drawAll();message('試聴を停止しました');}else void startSamplePreview();});
+  function scheduleGrain(index,at) {
+    const loop=loops[index],g=grainSpec(loop,index,at);
+    if(g.seconds<2/context.sampleRate)return;
+    const source=context.createBufferSource(),gain=context.createGain();
+    source.buffer=buffer;source.playbackRate.setValueAtTime(g.rate,at);
+    g.id=++grainId;g.level=.42/Math.sqrt(Math.max(1,g.density*g.seconds));
+    g.sparkColor=colorScheme[(g.id+index)%colorScheme.length];
+    g.curve=Float32Array.from(envelope,v=>v*g.level);
+    gain.gain.setValueCurveAtTime(g.curve,g.at,g.seconds);
+    source.connect(gain);gain.connect(layerGains[index]);
+    const voice={source,gain,index,grain:g};active.add(voice);
+    source.onended=()=>{active.delete(voice);source.disconnect();gain.disconnect();};
+    source.start(at,g.offset);source.stop(at+g.seconds);
+    grains.push(g);
+    if(state.stroke?.active&&state.stroke.index===index&&state.stroke.audioAt===null){state.stroke.audioAt=at;state.stroke.startPhase=phaseAt(at);}
+  }
+  function scheduler() {
+    if(!state.playing||!context||context.state!=='running')return;
+    const now=context.currentTime;
+    loops.forEach((loop,index)=>{
+      if(!loop.enabled||!loop.created){nextAt[index]=now+.025;return;}
+      if(nextAt[index]<now-.02)nextAt[index]=now+.015;
+      const horizon=now+((state.stroke?.active&&state.stroke.index===index) ? .035 : .09);
+      while(nextAt[index]<horizon){
+        nextAt[index]=nextPlayableTime(loop,index,nextAt[index]);
+        if(nextAt[index]>=horizon)break;
+        const density=densityAt(loop,index,nextAt[index]);scheduleGrain(index,nextAt[index]);nextAt[index]+=1/density;
+      }
+    });
+    const visualNow=Math.min(now,audibleTime());
+    grains=grains.filter(g=>Math.min(g.end,g.hardEnd??Infinity)+TRAIL_LIFETIME>visualNow);
+  }
+  function audibleTime(wallTime=performance.now()) {
+    if(!context)return 0;
+    if(typeof context.getOutputTimestamp==='function'){
+      const stamp=context.getOutputTimestamp();
+      if(stamp&&Number.isFinite(stamp.contextTime)&&Number.isFinite(stamp.performanceTime)&&stamp.performanceTime>0){
+        const age=(wallTime-stamp.performanceTime)/1000;
+        if(age>=-.05&&age<=1)return clamp(stamp.contextTime+age,0,context.currentTime);
+      }
+    }
+    const base=Number.isFinite(context.baseLatency)?Math.max(0,context.baseLatency):0;
+    const output=Number.isFinite(context.outputLatency)?Math.max(0,context.outputLatency):0;
+    return Math.max(0,context.currentTime-base-output);
+  }
+  function grainLightAt(g,time) {
+    if(time<g.at||time>=Math.min(g.end,g.hardEnd??Infinity))return 0;
+    const curve=g.curve||envelope,position=clamp((time-g.at)/g.seconds,0,1)*(curve.length-1);
+    const i=Math.min(curve.length-2,Math.floor(position)),fraction=position-i;
+    const gain=curve[i]+(curve[i+1]-curve[i])*fraction;
+    return clamp(gain/(g.level||1),0,1);
+  }
+  function lightFrame(time) {
+    const frame={time,live:state.playing,cores:[],tails:[],energy:[0,0,0,0],preview:[]};
+    if(!frame.live){frame.preview=previewGrains();return frame;}
+    grains.forEach(g=>{
+      const alpha=grainLightAt(g,time);
+      if(alpha>0){frame.cores.push({g,time,alpha});frame.energy[g.index]=Math.max(frame.energy[g.index],alpha);}
+      if(!reduced)for(let i=1;i<=MAX_TRAIL_COUNT;i++){
+        const historyTime=time-i*TRAIL_STEP,historyAlpha=grainLightAt(g,historyTime)*Math.exp(-i*.32)*.42;
+        if(historyAlpha>.002)frame.tails.push({g,time:historyTime,alpha:historyAlpha,step:i});
+      }
+    });
+    frame.cores.sort((a,b)=>b.alpha-a.alpha||a.g.id-b.g.id);
+    frame.cores=frame.cores.slice(0,MAX_PARTICLE_COUNT);
+    frame.tails.sort((a,b)=>b.alpha-a.alpha||a.g.id-b.g.id);
+    frame.tails=frame.tails.slice(0,MAX_PARTICLE_COUNT-frame.cores.length);
+    return frame;
+  }
+  function grainWorldAt(g,time) {
+    if(g.emitter){
+      const age=reduced?0:Math.max(0,time-g.at),travel=(1-Math.exp(-age*4))/4,v=g.velocity||{x:0,y:0,z:0};
+      return {x:g.emitter.x+v.x*travel,y:g.emitter.y+v.y*travel,z:g.emitter.z+v.z*travel};
+    }
+    const sourcePosition=clamp((g.offset+Math.max(0,time-g.at)*g.rate)/duration,0,1);
+    const point={x:sourcePosition,y:.5-(g.pitch-loops[g.index].pitch)/24};
+    return worldPoint(g.index,phaseAt(reduced?g.at:time),point);
+  }
+  function start() {
+    if(state.playing)return Promise.resolve(true);
+    if(startPromise)return startPromise;
+    if(state.busy)return Promise.resolve(false);
+    startPromise=startAudio();startPromise.then(()=>{startPromise=null;},()=>{startPromise=null;});return startPromise;
+  }
+  async function startAudio() {
+    const ticket=++state.transportTicket;
+    state.starting=true;playButton.disabled=true;
+    try {
+      stopSamplePreview();
+      capture.takes.forEach(t=>t.player.pause());
+      createAudio();await context.resume();
+      if(context.state!=='running')throw new Error('再生をもう一度押して音声を開始してください');
+      if(ticket!==state.transportTicket||document.hidden||!root.isConnected)return false;
+      state.audioReady=true;
+      state.playing=true;state.origin=context.currentTime+.035;tempoMap.length=0;tempoMap.push({at:state.origin,beat:0,bpm});nextAt.fill(state.origin);grains=[];state.lastLabel=-Infinity;
+      master.gain.cancelScheduledValues(context.currentTime);master.gain.setTargetAtTime(.32,context.currentTime,.02);
+      state.timer=setInterval(scheduler,25);scheduler();
+      playButton.textContent='停止';playButton.setAttribute('aria-pressed','true');
+      message(sourceName+' · 再生中');state.raf=requestAnimationFrame(frame);
+      return true;
+    } catch(error) {message(error.message||'音声を開始できませんでした',true);return false;}
+    finally {state.starting=false;playButton.disabled=state.busy;render();}
+  }
+  function stop(text='停止中',preservePointers=false) {
+    if(!preservePointers)abortGesture();
+    ++state.transportTicket;
+    state.playing=false;clearInterval(state.timer);state.timer=null;cancelAnimationFrame(state.raf);
+    window.loopnaPlatform?.playing(false);
+    stopSamplePreview();
+    if(context&&master){const now=context.currentTime;master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(0,now,.008);for(const voice of active){try{voice.source.stop(now+.04);}catch{}}}
+    grains=[];playButton.textContent='再生';playButton.setAttribute('aria-pressed','false');
+    renderSamplePreview();message(text);drawAll();
+  }
+  function fit(canvas) {
+    const rect=canvas.getBoundingClientRect();if(rect.width<1||rect.height<1)return null;
+    const d=Math.min(devicePixelRatio||1,2),w=Math.round(rect.width*d),h=Math.round(rect.height*d);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    const ctx=canvas.getContext('2d');ctx.setTransform(d,0,0,d,0,0);
+    return {ctx,w:rect.width,h:rect.height};
+  }
+  function previewGrains() {
+    const values=[];
+    loops.forEach((loop,index)=>{
+      if(!loop.enabled||!loop.created)return;
+      const count=clamp(Math.round(loop.density*loop.ms/1000)+3,3,24);
+      for(let i=0;i<count;i++){
+        const phase=loop.route?(loop.route.startPhase+loop.route.duration/(loop.route.timeBase||BASE_PERIOD)*i/count)%1:i/count;
+        const time=timeForPhase(phase);
+        const g=grainSpec(loop,index,time,()=>((i*37+index*13)%97)/97);
+        g.preview=true;g.progress=(i+.5)/count;values.push(g);
+      }
+    });return values;
+  }
+  function drawWave(now,lights=lightFrame(now)) {
+    const f=fit(wave);if(!f)return;const {ctx,w,h}=f;ctx.clearRect(0,0,w,h);
+    const center=h/2;
+    ctx.strokeStyle='#789092';ctx.globalAlpha=.35;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,center);ctx.lineTo(w,center);ctx.stroke();ctx.globalAlpha=1;
+    peaks.forEach((p,i)=>{const x=i/peaks.length*w;ctx.strokeStyle='#99a6a7';ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(x,center-p[1]*(h*.36));ctx.lineTo(x,center-p[0]*(h*.36));ctx.stroke();});
+    ctx.globalAlpha=1;
+    const l=selected(),point=sampleMotion(l,now,state.selected),radius=l.scatter*duration*.5;
+    const x0=clamp(point.x*duration-radius,0,duration)/duration*w,x1=clamp(point.x*duration+radius,0,duration)/duration*w;
+    ctx.fillStyle=colors[state.selected];ctx.globalAlpha=.06;ctx.fillRect(x0,0,Math.max(2,x1-x0),h);ctx.globalAlpha=.3;ctx.fillRect(point.x*w,0,1,h);ctx.globalAlpha=1;
+    lights.tails.forEach(({g,time,alpha})=>{
+      const x=clamp((g.offset+Math.max(0,time-g.at)*g.rate)/duration*w,0,w-2),y=clamp(center-g.pitch/24*(h-24),8,h-8);
+      ctx.fillStyle=colors[g.index];ctx.globalAlpha=alpha*.7;ctx.fillRect(x,y-1,2,2);
+    });
+    const visible=lights.live?lights.cores:lights.preview.map(g=>({g,time:g.at+g.seconds*g.progress,alpha:.18}));
+    visible.forEach(({g,time,alpha})=>{
+      const progress=clamp((time-g.at)/g.seconds,0,1);
+      const x=g.offset/duration*w,end=(g.offset+g.seconds*g.rate)/duration*w;
+      const y=clamp(center-g.pitch/24*(h-24),8,h-8),head=clamp(x+(end-x)*progress,0,w-4);
+      ctx.save();ctx.fillStyle=colors[g.index];ctx.globalAlpha=alpha*.13;ctx.fillRect(x,y-3,Math.max(2,end-x),6);
+      ctx.globalAlpha=alpha*.5;ctx.fillRect(x,y,Math.max(1,end-x),1);
+      if(lights.live){ctx.shadowColor=colors[g.index];ctx.shadowBlur=6+12*alpha;}
+      ctx.globalAlpha=alpha;ctx.fillRect(head,y-3,5,6);
+      if(lights.live){ctx.fillStyle='#fff3da';ctx.globalAlpha=alpha*.85;ctx.fillRect(head+1.5,y-1.5,2,3);}ctx.restore();
+    });ctx.globalAlpha=1;
+    const label=root.querySelector('.grain-count');
+    if(samplePreview.voice){
+      const voice=samplePreview.voice,elapsed=clamp(audibleTime()-voice.at,0,voice.duration),x=elapsed/voice.duration*w;
+      ctx.fillStyle='#f2e9e1';ctx.fillRect(clamp(x,0,w-2),4,2,h-8);label.textContent='試聴中 · '+elapsed.toFixed(1)+' / '+voice.duration.toFixed(1)+' s';
+    }
+    else if(!lights.live)label.textContent='停止中 · 粒の配置プレビュー';
+    else if(now-state.lastLabel>.2){label.textContent='LIGHT + GRAIN · '+lights.cores.length+' VOICES';state.lastLabel=now;}
+  }
+  function worldPoint(index,phase,point) {
+    const l=loops[index];
+    if(l.route){const p=sampleRoute(l.route,routeElapsedPhase(l.route,phase));return {x:p.x,y:p.y+(l.pitch-l.route.basePitch)*.1,z:p.z};}
+    const p=point||sampleMotionPhase(l,phase,index);
+    const angle=phase*Math.PI*2-Math.PI/2,radius=.62+.92*p.x,c=centers[index];
+    return {x:c[0]+Math.cos(angle)*radius,y:(l.pitch+(.5-p.y)*24)*.1,z:c[2]+Math.sin(angle)*radius};
+  }
+  function project(point,w,h) {
+    const cy=Math.cos(camera.yaw),sy=Math.sin(camera.yaw),ce=Math.cos(camera.elevation),se=Math.sin(camera.elevation);
+    const x=point.x*cy+point.z*sy,z=-point.x*sy+point.z*cy,y=point.y*ce+z*se,depth=-point.y*se+z*ce;
+    const perspective=9/Math.max(1.5,9+depth),scale=Math.min(w*.16,h*.26)*camera.zoom;
+    return {x:w/2+x*scale*perspective,y:h*.48-y*scale*perspective,depth,scale:perspective};
+  }
+  function unproject(point,depth,w,h) {
+    const scale=Math.min(w*.16,h*.26)*camera.zoom,ratio=9/Math.max(1.5,9+depth);
+    const x=(point.x-w/2)/(scale*ratio),y=(h*.48-point.y)/(scale*ratio);
+    const ce=Math.cos(camera.elevation),se=Math.sin(camera.elevation),cy=Math.cos(camera.yaw),sy=Math.sin(camera.yaw);
+    const wy=ce*y-se*depth,z=se*y+ce*depth;
+    return {x:cy*x-sy*z,y:wy,z:sy*x+cy*z};
+  }
+  function drawScene(now,lights=lightFrame(now)) {
+    const f=fit(scene);if(!f)return;const {ctx,w,h}=f;ctx.clearRect(0,0,w,h);
+    const items=[];
+    function line(a,b,color,alpha,width=1) {const p=project(a,w,h),q=project(b,w,h);items.push({kind:'line',p,q,color,alpha,width,depth:(p.depth+q.depth)/2});}
+    const created=loops.map((l,i)=>l.created?i:-1).filter(i=>i>=0);
+    loops.forEach((l,index)=>{
+      if(!l.created)return;
+      const alpha=l.enabled?1:.16,live=state.stroke?.active&&state.stroke.index===index;
+      const path=live?state.stroke.points:l.route?l.route.points.map(p=>({...p,y:p.y+(l.pitch-l.route.basePitch)*.1})):Array.from({length:97},(_,n)=>worldPoint(index,n/96));
+      for(let n=1;n<path.length;n++)line(path[n-1],path[n],colors[index],alpha*(index===state.selected?.5:.28),1.2);
+      if(!live&&path.length>1)line(path.at(-1),path[0],colors[index],alpha*.12,.8);
+      if(!state.shaded)for(const point of compactPoints(path,24)){const p=project(point,w,h);items.push({kind:'node',p,color:'#8adbd1',alpha:.6,radius:1.6,depth:p.depth});}
+      if(l.enabled&&!live){
+        const phase=reduced?.21:phaseAt(now),p=project(worldPoint(index,phase),w,h),power=lights.energy[index];
+        items.push({kind:'cursor',p,color:'#8da1a4',alpha:.35,radius:2.5,depth:p.depth});
+        if(power>0)items.push({kind:'head',p,color:colors[index],alpha:power,radius:state.shaded?3+power*3:2,depth:p.depth});
+      }
+    });
+    lights.tails.forEach(({g,time,alpha,step})=>{
+      const p=project(grainWorldAt(g,time),w,h);
+      items.push({kind:'spark',p,color:g.sparkColor||colors[g.index],alpha,radius:Math.max(.8,2-step*.1),depth:p.depth});
+    });
+    const visible=lights.live?lights.cores:lights.preview.map(g=>({g,time:g.at+g.seconds*g.progress,alpha:.18}));
+    visible.forEach(({g,time,alpha})=>{
+      const p=project(grainWorldAt(g,time),w,h);
+      items.push({kind:lights.live?'grain':'preview',p,color:colors[g.index],alpha,radius:2.5,depth:p.depth});
+    });
+    items.sort((a,b)=>b.depth-a.depth);
+    items.forEach(item=>{
+      const {p}=item;ctx.save();const opacity=item.alpha*clamp(1-(item.depth+2)/10,.45,1);ctx.globalAlpha=opacity;ctx.strokeStyle=item.color;ctx.fillStyle=item.color;
+      if(item.kind==='line'){ctx.lineWidth=item.width;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(item.q.x,item.q.y);ctx.stroke();}
+      else if(item.kind==='grain'||item.kind==='preview'){
+        const size=clamp((3+item.alpha*2)*p.scale,3,7);
+        if(item.kind==='grain'&&state.shaded){
+          ctx.globalCompositeOperation='lighter';ctx.shadowColor=item.color;ctx.shadowBlur=state.glow*(.6+item.alpha);
+          ctx.globalAlpha=opacity*.10;ctx.beginPath();ctx.arc(p.x,p.y,size*2.2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=opacity;
+        }
+        const mark=state.shaded?size:2;ctx.fillRect(p.x-mark/2,p.y-mark/2,mark,mark);
+        if(item.kind==='grain'&&state.shaded){ctx.fillStyle='#fff3da';ctx.globalAlpha=opacity*.9;ctx.fillRect(p.x-size*.2,p.y-size*.2,size*.4,size*.4);}
+      }
+      else if(item.kind==='cursor'){ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,item.radius*p.scale,0,Math.PI*2);ctx.stroke();}
+      else {
+        if(state.shaded&&(item.kind==='head'||item.kind==='spark')){ctx.globalCompositeOperation='lighter';ctx.shadowColor=item.color;ctx.shadowBlur=item.kind==='head'?state.glow*(.5+item.alpha):4;}
+        ctx.beginPath();ctx.arc(p.x,p.y,item.radius*p.scale,0,Math.PI*2);ctx.fill();
+      }
+      ctx.restore();
+    });
+    if(state.stroke){
+      const points=state.stroke.points.slice(-MAX_TRAIL_COUNT);ctx.save();
+      ctx.strokeStyle=state.shaded?colorScheme[0]:'#8adbd1';ctx.fillStyle=ctx.strokeStyle;
+      if(state.stroke.active&&state.shaded){ctx.globalCompositeOperation='lighter';ctx.shadowColor=colorScheme[1];ctx.shadowBlur=state.glow;}
+      for(let i=1;i<points.length;i++){const a=project(points[i-1],w,h),b=project(points[i],w,h);ctx.globalAlpha=(i/points.length)*.7;ctx.lineWidth=state.shaded?2.6:1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+      const p=project(points.at(-1),w,h);ctx.globalAlpha=.8;ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,state.stroke.active?5:8,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
+    ctx.font='12px -apple-system, sans-serif';
+    created.forEach(index=>{const p=project(worldPoint(index,0),w,h);ctx.fillStyle=loops[index].enabled?colors[index]:'#92a3a6';ctx.fillText(String(index+1).padStart(2,'0'),clamp(p.x+9,8,w-24),clamp(p.y-10,40,h-30));});
+  }
+  function drawAll() {const now=context&&state.playing?audibleTime():timeForPhase(.21),lights=lightFrame(now);drawWave(now,lights);drawScene(now,lights);}
+  function frame() {
+    if(!state.playing)return;
+    if(!root.isConnected||document.hidden){stop('停止中');return;}
+    if(state.stroke?.active&&!state.stroke.released&&(performance.now()-state.stroke.wall)/1000>=state.stroke.timeBase){state.stroke.released=true;state.stroke.duration=state.stroke.timeBase;sceneDrag={kind:'hold'};commitStroke(state.stroke);}
+    drawAll();
+    state.raf=requestAnimationFrame(frame);
+  }
+  function render() {
+    window.loopnaPlatform?.playing(state.playing);
+    const l=selected(),m=modes[l.mode];
+    presetButtons.forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.sourcePreset===sourcePreset));button.disabled=!!state.stroke;});
+    renderSamplePreview();
+    renderLoopVolumes();
+    renderRecording();
+    bpmInput.value=bpm;bpmInput.disabled=!!state.stroke;root.querySelector('.bpm-output').value=bpm;bpmInput.setAttribute('aria-valuetext',bpm+' BPM');
+    root.querySelector('.editor-title').textContent='LOOP '+String(state.selected+1).padStart(2,'0')+' / '+m.label;
+    root.querySelector('.length-label').textContent=l.mode==='grain'?'粒の長さ':'音の長さ';
+    root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===l.mode)));
+    sizeInput.value=String(Math.round(Math.log(l.ms/m.min)/Math.log(m.max/m.min)*1000));
+    densityInput.min=m.dmin;densityInput.max=m.dmax;densityInput.step=m.step;densityInput.value=l.density;
+    const displayedPitch=l.pitch,displayedPosition=l.position;
+    scatterInput.value=String(Math.round(l.scatter*100));
+    pitchInput.min=-12;pitchInput.max=12;pitchInput.value=displayedPitch;
+    positionInput.value=String(Math.round(displayedPosition*1000));
+    const displayedDensity=+(l.density*bpm/DEFAULT_BPM).toFixed(1);
+    root.querySelector('.size-output').value=formatMs(l.ms);root.querySelector('.density-output').value=displayedDensity+' / s';
+    root.querySelector('.scatter-output').value='±'+formatMs(l.scatter*duration*.5*1000);
+    root.querySelector('.pitch-output').value=(displayedPitch>=0?'+':'')+displayedPitch+' st';root.querySelector('.position-output').value=(displayedPosition*duration).toFixed(2)+' s';
+    sizeInput.setAttribute('aria-valuetext',formatMs(l.ms));densityInput.setAttribute('aria-valuetext','1秒あたり'+displayedDensity+'回');scatterInput.setAttribute('aria-valuetext','前後'+formatMs(l.scatter*duration*.5*1000));positionInput.setAttribute('aria-valuetext',(displayedPosition*duration).toFixed(2)+'秒');
+    const readout=String(state.selected+1).padStart(2,'0')+(state.stroke?.active?' 記録中':l.created?'を描き直す':'に描く');
+    if(root.querySelector('.space-readout').textContent!==readout)root.querySelector('.space-readout').textContent=readout;
+    root.querySelector('.field-hint').textContent='1本指で描く · 離すとループ · 2本指で回転 / 拡大';
+    root.querySelector('.empty-state').hidden=!!state.stroke||(state.audioReady&&loops.some(loop=>loop.created));
+    root.querySelector('.enable-audio').hidden=state.audioReady;root.querySelector('.draw-prompt').hidden=!state.audioReady;
+    root.querySelector('.shading').textContent=state.shaded?'粒を見る':'光を見る';root.querySelector('.shading').setAttribute('aria-pressed',String(state.shaded));
+    root.querySelector('.erase').disabled=!l.created||!!state.stroke;root.querySelector('.undo').disabled=!state.undo||!!state.stroke;
+    updateCameraControls();
+    root.querySelectorAll('.loop').forEach((card,i)=>{
+      const loop=loops[i];card.classList.toggle('is-selected',i===state.selected);card.classList.toggle('disabled',!loop.enabled);
+      card.querySelector('.select-loop').setAttribute('aria-pressed',String(i===state.selected));
+      const toggle=card.querySelector('.toggle-loop');toggle.setAttribute('aria-pressed',String(loop.enabled));toggle.textContent=loop.enabled?'ON':'OFF';toggle.disabled=!loop.created;
+      card.querySelector('.loop-name').textContent=String(i+1).padStart(2,'0')+(loop.created?' ループ':' 描く');
+      card.querySelector('.loop-detail').textContent=state.stroke?.active&&state.stroke.index===i?'描いています':loop.route?(loop.route.duration/(loop.route.timeBase||BASE_PERIOD)*period).toFixed(1)+'秒の動き':loop.created?'デモ · '+formatMs(loop.ms):'空いています';
+    });
+    root.querySelector('.filename').textContent=sourceName+' · '+duration.toFixed(2)+' s';
+    root.querySelectorAll('.ticks span').forEach((tick,i)=>tick.textContent=(duration*i/4).toFixed(1)+(i===0||i===4?' s':''));
+    drawAll();
+  }
+  function reschedule(index=state.selected) {if(context&&state.playing)nextAt[index]=Math.min(nextAt[index],context.currentTime+.025);}
+  bpmInput.addEventListener('input',()=>setBpm(bpmInput.value));bpmInput.addEventListener('change',persist);
+  function setPosition(value) {
+    const l=selected(),delta=value-l.position;l.position=value;
+    if(l.motion)l.motion.points.forEach(p=>{p.x=clamp(p.x+delta,.01,.99);});
+    if(l.route)l.route.points.forEach(p=>{p.a=clamp(p.a+delta,.01,.99);});render();
+  }
+  root.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>{
+    const l=selected(),mode=button.dataset.mode;l.mode=mode;
+    l.ms=modes[mode].ms;l.density=modes[mode].density;l.scatter=modes[mode].scatter;render();reschedule();persist();
+  }));
+  sizeInput.addEventListener('input',()=>{const l=selected(),m=modes[l.mode];l.ms=Math.round(m.min*Math.pow(m.max/m.min,Number(sizeInput.value)/1000));render();});
+  densityInput.addEventListener('input',()=>{selected().density=Number(densityInput.value);render();reschedule();});
+  scatterInput.addEventListener('input',()=>{selected().scatter=Number(scatterInput.value)/100;render();});
+  pitchInput.addEventListener('input',()=>{selected().pitch=Number(pitchInput.value);render();});
+  positionInput.addEventListener('input',()=>setPosition(Number(positionInput.value)/1000));
+  [sizeInput,densityInput,scatterInput,pitchInput,positionInput].forEach(input=>input.addEventListener('change',persist));
+  root.querySelectorAll('[data-select]').forEach(button=>button.addEventListener('click',()=>{
+    if(state.pointer!==null||state.wavePointer!==null||state.stroke)return;
+    state.selected=Number(button.dataset.select);
+    render();persist();
+  }));
+  root.querySelectorAll('[data-toggle]').forEach(button=>button.addEventListener('click',()=>{
+    const index=Number(button.dataset.toggle),l=loops[index];if(!l.created||state.stroke)return;l.enabled=!l.enabled;
+    if(!l.enabled&&context){
+      const end=context.currentTime+.015;
+      for(const voice of active)if(voice.index===index){try{voice.source.stop(end);}catch{}}
+      grains.forEach(g=>{if(g.index===index)g.hardEnd=Math.min(g.hardEnd??Infinity,end);});
+    }
+    reschedule(index);render();persist();
+  }));
+  playButton.addEventListener('click',()=>{if(samplePreview.voice||samplePreview.starting){stopSamplePreview();drawAll();message('試聴を停止しました');}else if(state.playing){stop();stopRecording('',60);}else if(loops.some(l=>l.created&&l.enabled))start();else void startSamplePreview();});
+  root.querySelector('.file-button').addEventListener('click',()=>fileInput.click());
+  async function loadSample(file,cached=false) {
+    if(!file)return;
+    const ticket=++state.loading;stop('サンプルを読み込み中…');state.busy=true;playButton.disabled=true;renderSamplePreview();
+    try {
+      createAudio();const bytes=await file.arrayBuffer(),decoded=await context.decodeAudioData(bytes);
+      if(ticket!==state.loading)return;
+      buffer=decoded;sourcePreset='custom';duration=decoded.duration;sourceName=file.name;peaks=computePeaks(decoded.getChannelData(0));persist();
+      render();message('読み込みました · 「サンプルを試聴」で原音を聴けます');
+      if(!cached&&window.loopnaPlatform){
+        try{await window.loopnaPlatform.cacheSample(file);}
+        catch{message('読み込みましたが、素材を端末に保存できませんでした',true);}
+      }
+    } catch(error) {if(ticket===state.loading)message('この音声は読み込めませんでした。別の形式を試してください',true);}
+    finally {if(ticket===state.loading){fileInput.value='';state.busy=false;playButton.disabled=state.starting;renderSamplePreview();renderRecording();}}
+  }
+  fileInput.addEventListener('change',()=>void loadSample(fileInput.files?.[0]));
+  root.querySelector('.demo').addEventListener('click',()=>{
+    selectSourcePreset('demo');
+    if(!loops.some(l=>l.created)){state.undo={loops:clone(loops),selected:state.selected,wasPlaying:false};['flow','chop','grain'].forEach((mode,i)=>{const l=loops[i];Object.assign(l,{mode,ms:modes[mode].ms,density:modes[mode].density,scatter:modes[mode].scatter,pitch:[-4,0,5][i],position:[.25,.53,.76][i],created:true,enabled:true});l.motion=seedMotion(i);});state.selected=3;}
+    render();persist();start();
+  });
+  wave.addEventListener('pointerdown',event=>{
+    if(state.wavePointer!==null||state.pointer!==null||(event.pointerType==='mouse'&&event.button!==0))return;
+    state.wavePointer=event.pointerId;wave.setPointerCapture(event.pointerId);
+    const r=wave.getBoundingClientRect();setPosition(clamp((event.clientX-r.left)/r.width,0,1));
+  });
+  wave.addEventListener('pointermove',event=>{if(event.pointerId!==state.wavePointer)return;const r=wave.getBoundingClientRect();setPosition(clamp((event.clientX-r.left)/r.width,0,1));});
+  function endWave(event){if(event.pointerId!==state.wavePointer)return;state.wavePointer=null;persist();}
+  wave.addEventListener('pointerup',endWave);wave.addEventListener('pointercancel',endWave);wave.addEventListener('lostpointercapture',endWave);
+  function updateCameraControls() {
+    cameraInputs.yaw.value=Math.round(camera.yaw*180/Math.PI);
+    cameraInputs.elevation.value=Math.round(camera.elevation*180/Math.PI);
+    cameraInputs.zoom.value=Math.round(camera.zoom*100);
+    root.querySelector('.yaw-output').value=Math.round(camera.yaw*180/Math.PI)+'°';
+    root.querySelector('.elevation-output').value=Math.round(camera.elevation*180/Math.PI)+'°';
+    root.querySelector('.zoom-output').value=camera.zoom.toFixed(1)+'×';
+  }
+  Object.entries(cameraInputs).forEach(([key,input])=>{
+    input.addEventListener('input',()=>{camera[key]=Number(input.value)*(key==='zoom'?.01:Math.PI/180);updateCameraControls();drawAll();});
+    input.addEventListener('change',persist);
+  });
+  const clone=value=>JSON.parse(JSON.stringify(value));
+  function unlockAudio() {
+    try{
+      createAudio();return context.resume().then(()=>{state.audioReady=context.state==='running';render();if(state.audioReady&&!state.playing)message('面をなぞって音を描いてみてください');return state.audioReady;}).catch(()=>{message('音を開始できませんでした。もう一度タップしてください',true);return false;});
+    }catch(error){message(error.message||'音声を開始できませんでした',true);return Promise.resolve(false);}
+  }
+  root.querySelector('.enable-audio').addEventListener('click',unlockAudio);
+  function cutLayer(index) {
+    if(!context)return;
+    const end=context.currentTime+.012;
+    for(const voice of active)if(voice.index===index){try{voice.source.stop(end);}catch{}}
+    grains.forEach(g=>{if(g.index===index)g.hardEnd=Math.min(g.hardEnd??Infinity,end);});
+  }
+  function cancelStroke(stopOwnedAudio=false) {
+    const stroke=state.stroke;if(!stroke)return;
+    clearTimeout(stroke.intentTimer);state.stroke=null;
+    if(stroke.active){cutLayer(stroke.index);loops[stroke.index]=clone(stroke.backup);reschedule(stroke.index);}
+    if(stopOwnedAudio&&stroke.ownsAudio&&(state.playing||state.starting))stop('視点を操作中',true);
+    render();
+  }
+  function abortGesture() {
+    cancelStroke(false);
+    const ids=[...scenePointers.keys()];scenePointers.clear();state.pointer=null;sceneDrag=null;
+    ids.forEach(id=>{if(scene.hasPointerCapture(id))scene.releasePointerCapture(id);});
+  }
+  function commitStroke(stroke) {
+    if(state.stroke!==stroke||!stroke.active||!stroke.released||stroke.audioAt===null)return false;
+    clearTimeout(stroke.intentTimer);
+    const previous=clone(loops);previous[stroke.index]=clone(stroke.backup);
+    state.undo={loops:previous,selected:stroke.index,wasPlaying:!stroke.ownsAudio};
+    const loop=loops[stroke.index];
+    loop.route={startPhase:stroke.startPhase,duration:clamp(stroke.duration,.045,stroke.timeBase),timeBase:stroke.timeBase,basePitch:loop.pitch,points:compactPoints(stroke.points,96)};
+    loop.motion=null;loop.position=stroke.points[0].a;loop.created=true;loop.enabled=true;state.stroke=null;
+    nextAt[stroke.index]=Math.max(nextAt[stroke.index],context.currentTime+.01);
+    const empty=loops.findIndex(l=>!l.created);state.selected=empty>=0?empty:stroke.index;
+    render();persist();message('描いた動きをループ中 · '+(empty>=0?'次は'+(empty+1)+'に重ねる':'層を選んで描き直せます'));
+    return true;
+  }
+  async function readyStroke(stroke,attempt=0) {
+    const ready=await start();
+    if(state.stroke!==stroke)return;
+    if(!ready){if(attempt===0&&!state.busy){await readyStroke(stroke,1);return;}cancelStroke(false);message('音声を開始できませんでした。もう一度面をなぞってください',true);return;}
+    if(stroke.audioAt===null){nextAt[stroke.index]=context.currentTime+.012;scheduler();}
+    if(stroke.released)commitStroke(stroke);
+  }
+  function activateStroke(stroke,force=false) {
+    if(state.stroke!==stroke||stroke.active||(!force&&scenePointers.size!==1))return;
+    clearTimeout(stroke.intentTimer);stroke.active=true;
+    const loop=loops[stroke.index];loop.created=true;loop.enabled=true;cutLayer(stroke.index);
+    if(state.playing){nextAt[stroke.index]=context.currentTime+.012;scheduler();}
+    render();message('指の動きを記録中 · 離すとループ');void readyStroke(stroke);
+  }
+  function scenePoint(event) {const r=scene.getBoundingClientRect();return {x:clamp(event.clientX-r.left,0,r.width),y:clamp(event.clientY-r.top,0,r.height)};}
+  function addStrokePoint(event) {
+    const stroke=state.stroke;if(!stroke||stroke.released)return;
+    const point=scenePoint(event),r=scene.getBoundingClientRect(),world=unproject(point,stroke.depth,r.width,r.height);
+    const stamp=Number.isFinite(event.timeStamp)&&Math.abs(event.timeStamp-performance.now())<1000?event.timeStamp:performance.now();
+    const t=clamp((stamp-stroke.wall)/1000,0,stroke.timeBase),previous=stroke.points.at(-1);
+    let v=.45;
+    if(previous){
+      const dt=Math.max(.004,t-previous.t),speed=Math.hypot(point.x/r.width-(previous.u??previous.a),point.y/r.height-(previous.w??previous.b))/dt;
+      const target=clamp(.45+speed*.8,.45,2),weight=1-Math.exp(-dt/.05);v=previous.v+(target-previous.v)*weight;
+    }
+    const p={t,...world,u:point.x/r.width,w:point.y/r.height,a:clamp(point.x/r.width,.01,.99),b:clamp(point.y/r.height,.03,.97),v};
+    if(previous&&t<=previous.t)stroke.points[stroke.points.length-1]=p;else stroke.points.push(p);
+    if(stroke.points.length>160)stroke.points=compactPoints(stroke.points,96);
+    drawAll();
+  }
+  function releaseStroke(event) {
+    const stroke=state.stroke;if(!stroke)return;
+    addStrokePoint(event);stroke.duration=clamp((performance.now()-stroke.wall)/1000,.045,stroke.timeBase);stroke.released=true;
+    if(!stroke.active)activateStroke(stroke,true);
+    commitStroke(stroke);
+  }
+  function eraseSelected() {
+    if(state.stroke||!selected().created)return;
+    state.undo={loops:clone(loops),selected:state.selected,wasPlaying:state.playing};cutLayer(state.selected);
+    Object.assign(selected(),{created:false,enabled:false,motion:null,route:null});
+    if(!loops.some(l=>l.created&&l.enabled))stop('音の層を消しました');
+    render();persist();
+  }
+  function undoDrawing() {
+    if(!state.undo||state.stroke)return;
+    const previous=state.undo;state.undo=null;
+    const volumes=loops.map(loop=>loop.volume);
+    loops.forEach((_,i)=>cutLayer(i));loops.splice(0,4,...clone(previous.loops));state.selected=previous.selected;
+    loops.forEach((loop,i)=>{loop.volume=volumes[i];});
+    if(!previous.wasPlaying)stop('ひとつ前に戻しました');else{loops.forEach((_,i)=>reschedule(i));start();}
+    render();persist();message('ひとつ前に戻しました');
+  }
+  root.querySelector('.erase').addEventListener('click',eraseSelected);
+  root.querySelector('.undo').addEventListener('click',undoDrawing);
+  function toggleShading(){state.shaded=!state.shaded;render();persist();}
+  root.querySelector('.shading').addEventListener('click',toggleShading);
+  function cameraGesture() {
+    const [a,b]=[...scenePointers.values()],center={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    return {kind:'camera',center,distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),yaw:camera.yaw,elevation:camera.elevation,zoom:camera.zoom};
+  }
+  scene.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'&&event.button===1){event.preventDefault();eraseSelected();return;}
+    if(state.wavePointer!==null||(event.pointerType==='mouse'&&event.button!==0)||scenePointers.size>=2||state.busy)return;
+    const point=scenePoint(event);scenePointers.set(event.pointerId,point);scene.setPointerCapture(event.pointerId);state.pointer=event.pointerId;
+    if(scenePointers.size===2){cancelStroke(true);sceneDrag=cameraGesture();return;}
+    if(state.stroke){scenePointers.delete(event.pointerId);state.pointer=null;if(scene.hasPointerCapture(event.pointerId))scene.releasePointerCapture(event.pointerId);return;}
+    const r=scene.getBoundingClientRect(),center=selected().route?selected().route.points[0]:{x:centers[state.selected][0],y:0,z:centers[state.selected][2]};
+    const stroke={index:state.selected,backup:clone(selected()),ownsAudio:!state.playing&&!state.starting,wall:performance.now(),timeBase:period,depth:project(center,r.width,r.height).depth,points:[],active:false,released:false,audioAt:null,startPhase:0,duration:0,intentTimer:null};
+    state.stroke=stroke;sceneDrag={kind:'draw',start:point};addStrokePoint(event);render();
+    if(!context||context.state!=='running')void unlockAudio();
+    if(event.pointerType==='touch')stroke.intentTimer=setTimeout(()=>activateStroke(stroke),GESTURE_JOIN_MS);else activateStroke(stroke);
+  });
+  scene.addEventListener('pointermove',event=>{
+    if(!scenePointers.has(event.pointerId)||!sceneDrag)return;
+    const point=scenePoint(event);scenePointers.set(event.pointerId,point);
+    if(scenePointers.size===2){
+      const [a,b]=[...scenePointers.values()],center={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      camera.yaw=((sceneDrag.yaw+(center.x-sceneDrag.center.x)*.007+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+      camera.elevation=clamp(sceneDrag.elevation+(center.y-sceneDrag.center.y)*.006,-40*Math.PI/180,75*Math.PI/180);
+      camera.zoom=clamp(sceneDrag.zoom*Math.hypot(a.x-b.x,a.y-b.y)/sceneDrag.distance,.65,2);updateCameraControls();drawAll();return;
+    }
+    if(sceneDrag.kind==='draw'){
+      const samples=typeof event.getCoalescedEvents==='function'?event.getCoalescedEvents():[];
+      for(const sample of samples.length?samples:[event])addStrokePoint(sample);
+      if(state.stroke&&!state.stroke.active&&Math.hypot(point.x-sceneDrag.start.x,point.y-sceneDrag.start.y)>4)activateStroke(state.stroke);
+    }else if(sceneDrag.kind==='camera-one'){
+      camera.yaw=((sceneDrag.yaw+(point.x-sceneDrag.start.x)*.007+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+      camera.elevation=clamp(sceneDrag.elevation+(point.y-sceneDrag.start.y)*.006,-40*Math.PI/180,75*Math.PI/180);updateCameraControls();drawAll();
+    }
+  });
+  function endScene(event,cancelled=false) {
+    if(!scenePointers.has(event.pointerId))return;
+    if(!cancelled&&context?.state!=='running')void unlockAudio();
+    if(sceneDrag?.kind==='draw'){if(cancelled)cancelStroke(true);else releaseStroke(event);}
+    scenePointers.delete(event.pointerId);
+    if(scenePointers.size){const [id,point]=scenePointers.entries().next().value;state.pointer=id;sceneDrag={kind:'camera-one',start:point,yaw:camera.yaw,elevation:camera.elevation};}
+    else{state.pointer=null;sceneDrag=null;}
+    if(scene.hasPointerCapture(event.pointerId))scene.releasePointerCapture(event.pointerId);
+    render();if(!state.stroke)persist();
+  }
+  scene.addEventListener('pointerup',event=>endScene(event));scene.addEventListener('pointercancel',event=>endScene(event,true));scene.addEventListener('lostpointercapture',event=>endScene(event,true));
+  scene.addEventListener('contextmenu',event=>{event.preventDefault();toggleShading();});
+  scene.addEventListener('wheel',event=>{event.preventDefault();if(state.stroke)return;camera.zoom=clamp(camera.zoom*Math.exp(-event.deltaY*.001),.65,2);updateCameraControls();drawAll();persist();},{passive:false});
+  const observer=new ResizeObserver(drawAll);observer.observe(wave);observer.observe(scene);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state.playing||state.starting||samplePreview.voice||samplePreview.starting)stop('停止中');stopRecording('画面を離れたため録音を停止しました');}});
+  window.addEventListener('loopna:suspend',()=>{stopRecording('画面を離れたため録音を停止しました');stop();persist();});
+  window.addEventListener('pagehide',()=>{stopRecording();stop();if(context)context.close().catch(()=>{});});
+  window.addEventListener('openai:set_globals',event=>restore(event.detail?.globals?.widgetState));
+  render();restore(window.openai?.widgetState);
+  if(window.loopnaPlatform&&sourcePreset!=='sine'){
+    state.busy=true;render();
+    window.loopnaPlatform.readSample().then(file=>file?loadSample(file,true):null)
+      .catch(()=>message('保存した素材を読み込めませんでした。「サンプルを開く」から選び直してください',true))
+      .finally(()=>{state.busy=false;render();});
+  }
+  if(globalThis.Tweak){const tweak=new Tweak({container:app,onChange:drawAll});tweak.addSlider(state,'glow',{label:'軌跡の光',min:0,max:30,step:1,unit:'px'});}
+})();
+</script>

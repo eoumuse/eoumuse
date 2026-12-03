@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#071416" />
+    <meta
+      name="description"
+      content="bio + m(e) — a sand-and-wave sampler where spectral contours become terrain and harmonic events become sunlight on water."
+    />
+    <title>bio + m(e)</title>
+    <link rel="stylesheet" href="./styles.css?v=20261125-iphone" />
+  </head>
+  <body>
+    <main class="instrument" id="instrument">
+
+      <header class="topbar">
+        <div class="identity" aria-label="bio plus m e">
+          <span class="identity__name">bio + m(e)</span>
+          <span class="identity__mode">流域 sampler</span>
+        </div>
+
+        <div class="sample-meta">
+          <div class="sample-meta__copy">
+            <label class="eyebrow" for="sound-source">SOUND / 音源</label>
+            <select id="sound-source" aria-label="音源を選ぶ">
+              <option value="waves">穏やかな波 · 新しい音</option>
+              <option value="shore">波打ち際 · 前の音</option>
+              <option value="sand">砂浜を歩く · 合成</option>
+              <option value="demo">original synth</option>
+              <option value="local" disabled hidden>loaded sound</option>
+            </select>
+            <span class="sample-name" id="sample-name">穏やかな波 / flow study</span>
+          </div>
+          <label class="file-button" for="audio-file">load sound</label>
+          <input
+            class="visually-hidden"
+            id="audio-file"
+            type="file"
+            accept="audio/*,.wav,.mp3,.m4a,.aac,.aif,.aiff,.flac,.ogg"
+          />
+        </div>
+      </header>
+      <p id="source-status" role="status" aria-live="polite">横：再生位置 · 縦：音程と明るさ</p>
+
+      <section class="landscape-stage" aria-label="音の風景">
+        <canvas
+        id="biome-canvas"
+        role="img"
+        aria-label="An interactive spectral landscape: sunlight glints run across water above a wave moving through sand contours below."
+      ></canvas>
+        <section class="readout" aria-label="Live sampler readout">
+        <span id="time-readout">00:00.0</span>
+        <span class="readout__divider" aria-hidden="true"></span>
+        <span id="partial-readout">08 ridges</span>
+      </section>
+        <section class="hint" id="gesture-hint" aria-hidden="true">
+        <span>drag to bend pitch &amp; tone</span>
+      </section>
+        <button class="begin" id="begin" type="button" aria-label="Start the bio plus m e sampler">
+        <span class="begin__orb" aria-hidden="true"></span>
+        <span class="begin__title">touch the water</span>
+        <span class="begin__sub">タップして再生 / ドラッグで音を変える</span>
+      </button>
+      </section>
+
+      <section class="controls" aria-label="Sampler controls">
+        <div class="control">
+          <div class="control__label">
+            <label for="sand">SAND</label>
+            <output id="sand-value" for="sand">900 ms</output>
+          </div>
+          <input id="sand" type="range" min="320" max="1800" value="900" step="10" />
+        </div>
+
+        <div class="control">
+          <div class="control__label">
+            <label for="wave">WAVE</label>
+            <output id="wave-value" for="wave">0.03×</output>
+          </div>
+          <input id="wave" type="range" min="2" max="100" value="3" step="1" />
+        </div>
+
+        <button class="transport" id="transport" type="button" aria-label="Play sampler" aria-pressed="false">
+          <span class="transport__icon transport__icon--play" aria-hidden="true"></span>
+          <span class="transport__icon transport__icon--pause" aria-hidden="true"></span>
+        </button>
+
+        <div class="control">
+          <div class="control__label">
+            <label for="tide">TIDE</label>
+            <output id="tide-value" for="tide">34%</output>
+          </div>
+          <input id="tide" type="range" min="10" max="74" value="34" step="1" />
+        </div>
+
+        <div class="control texture-control">
+          <div class="control__label"><label for="texture">TEXTURE / 粒</label><output id="texture-value" for="texture">55% 粒</output></div>
+          <input id="texture" type="range" min="0" max="100" value="55" aria-label="原音から粒への変化" />
+        </div>
+        <div class="control harmony-control">
+          <div class="control__label"><label for="harmony">HARMONY / 調性</label><output id="harmony-value" for="harmony">0%</output></div>
+          <input id="harmony" type="range" min="0" max="100" value="0" step="1" aria-label="ハーモニックからエイトーナルへ" aria-describedby="harmony-ends" aria-valuetext="Harmonic / 協和" />
+          <div id="harmony-ends" class="control__ends"><span>HARMONIC</span><span>ATONAL</span></div>
+        </div>
+
+        <div class="control swell-control">
+          <div class="control__label"><label for="swell">SWELL / うねり</label><output id="swell-value" for="swell">45%</output></div>
+          <input id="swell" type="range" min="0" max="100" value="45" step="1" aria-label="波の寄せ引きの強さ" aria-describedby="swell-ends" />
+          <div id="swell-ends" class="control__ends"><span>穏やか</span><span>大きな波</span></div>
+        </div>
+
+        <div class="current-controls">
+        <button id="flow-mode" class="flow-button" type="button" aria-label="なめらかなFLOWモード" aria-pressed="true">FLOW / なめらか</button>
+        <button class="seed-button" id="seed-lock" type="button" aria-pressed="true">
+          <span class="seed-button__mark" aria-hidden="true"></span>
+          <span>
+            <span class="eyebrow">CURRENT</span>
+            <strong id="seed-label">SEED 071</strong>
+          </span>
+        </button>
+
+        </div>
+
+        <section class="output-controls" aria-label="Recording and master volume">
+          <div class="capture-controls">
+            <button id="record" class="record-button" type="button" aria-pressed="false" aria-describedby="record-format">
+              <span class="record-mark" aria-hidden="true"></span><span id="record-label">REC</span>
+              <span id="record-time" aria-hidden="true">00:00</span>
+            </button>
+            <span id="record-format">WAV · 24 bit · stereo · max 5 min</span>
+
+          </div>
+          <div class="volume-control">
+            <div class="volume-control__label">
+              <label for="volume">VOLUME</label>
+              <output id="volume-value" for="volume">0 dB</output>
+            </div>
+            <input id="volume" type="range" min="-60" max="0" value="0" step="1" aria-label="Master volume" aria-valuetext="0 dB" />
+            <div id="level-meter" class="level-meter" role="meter" aria-label="Master output level" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60">
+              <span class="level-meter__scale" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p id="record-status" role="status" aria-live="polite"></p>
+          <div id="record-result" class="record-result" hidden>
+            <audio id="record-preview" controls playsinline preload="metadata" aria-label="録音を聴き返す" hidden></audio>
+            <div class="record-result__actions">
+              <button id="record-share" class="file-button" type="button" hidden>共有・ファイル保存</button>
+              <a id="record-download" class="file-button" hidden>WAVを保存</a>
+            </div>
+            <p id="record-help" class="record-help">録音は画面を閉じる前に保存してください。</p>
+          </div>
+        </section>
+      </section>
+
+      <div class="drop-zone" id="drop-zone" aria-hidden="true">
+        <span>release sound into the sand</span>
+      </div>
+
+      <div class="status visually-hidden" id="status" aria-live="polite"></div>
+    </main>
+
+    <script src="./wav.js?v=20261125-iphone"></script>
+    <script src="./record-worklet.js?v=20261125-iphone"></script>
+    <script src="./recorder.js?v=20261125-iphone"></script>
+    <script src="./shore-engine.js"></script>
+    <script src="./app.js?v=20261125-iphone"></script>
+  </body>
+</html>
